@@ -142,7 +142,7 @@ export default function (E) {
     if (m.type === 'Río') { $('mkW').value = m.w || 3.2; $('mkWv').textContent = m.w || 3.2; $('mkW').oninput = () => { m.w = +$('mkW').value; $('mkWv').textContent = m.w; E.buildMark(m); }; }
     $('mkSub').textContent = isR ? 'Arrastra ✥ para moverlo y la esquina para cambiar su tamaño.' : isL ? 'Arrastra los puntos para cambiar el recorrido, o ✥ para moverlo entero.' : 'Arrastra ✥ para moverlo.';
     const cen = () => isR ? centroid(m.pts) : isL ? m.pts[Math.floor(m.pts.length/2)] : m.pts[0];
-    const s = {hint:isR ? 'Arrastra ✥ para mover · Esquina para el tamaño' : 'Arrastra ✥ para mover', ring:() => m.pts, minPts:1,
+    const s = {mk:m, hint:isR ? 'Arrastra ✥ para mover · Esquina para el tamaño' : 'Arrastra ✥ para mover', ring:() => m.pts, minPts:1,
       snap:() => JSON.stringify(m.pts), restore:x => { m.pts = JSON.parse(x); }, changed:() => E.buildMark(m),
       handles:() => { E.addHandle('mv', cen, (x, z) => { const c = cen(), dx = x - c[0], dz = z - c[1]; m.pts = m.pts.map(q => [q[0] + dx, q[1] + dz]); });
         if (isL) m.pts.forEach((_, i) => { if (i !== Math.floor(m.pts.length/2)) E.addHandle('v', () => m.pts[i], (x, z) => { m.pts[i] = [x, z]; }); });

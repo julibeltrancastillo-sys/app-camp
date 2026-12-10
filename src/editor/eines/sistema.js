@@ -124,10 +124,16 @@ export default function (E) {
     if (E.pObjs.has('__prev')) E.pObjs.delete('__prev');
   }
 
-  // ---- en las herramientas de Zonas, todo lo que se puede mover lleva su ✥ (menos lo que es «todo un bancal» o «toda la finca»)
-  function moveHandles() { if (!E.sess || !E.sess.light || !['cpick', 'pickface', 'mark', 'apick', 'mline'].includes(E.mode) || E.QD.pts.length || (E.kLine && E.kLine.length)) return;
-    E.marks.forEach(m => { if (E.HID[E.CATL[m.cat]]) return; const cen = () => m.shape === 'rect' ? centroid(m.pts) : m.pts.length > 1 ? m.pts[Math.floor(m.pts.length/2)] : m.pts[0];
+  // ---- en las herramientas de Zonas, todo lo que se puede mover lleva su ✥ (menos lo que es «todo un bancal» o «toda la finca»).
+  // Cada herramienta enseña las ✥ de SU sección: cultivos (zonas, árboles y plantas), lugares o agua.
+  function secM(m) { return m.cat === 'arbol' ? 'c' : m.cat === 'lugar' ? 'l' : 'a'; }
+  function secZ(z) { return z.kind === 'agua' ? 'a' : 'c'; }
+  function moveHandles(secArg, skip) { if (!E.sess) return; let sec = secArg;
+    if (!sec) { if (!E.sess.light || !['cpick', 'pickface', 'mark', 'apick', 'mline', 'kedit'].includes(E.mode) || E.QD.pts.length || (E.kLine && E.kLine.length)) return;
+      sec = E.mode === 'cpick' || E.mode === 'pickface' ? 'c' : E.mode === 'apick' || E.mode === 'mline' ? 'a' : E.mode === 'mark' ? ({arbol:'c', lugar:'l', agua:'a'}[E.kCat] || 'l') : E.sess.mk ? secM(E.sess.mk) : null;
+      skip = skip || E.sess.mk; if (!sec) return; }
+    E.marks.forEach(m => { if (m === skip || secM(m) !== sec || E.HID[E.CATL[m.cat]]) return; const cen = () => m.shape === 'rect' ? centroid(m.pts) : m.pts.length > 1 ? m.pts[Math.floor(m.pts.length/2)] : m.pts[0];
       E.addHandle('mv', cen, (x, z) => { const c = cen(), dx = x - c[0], dz = z - c[1]; m.pts = m.pts.map(q => [q[0] + dx, q[1] + dz]); E.buildMark(m); }); });
-    if (!E.HID.z) E.zones.forEach(z => { if (z.of || z.allFinca || z.ring.length < 3) return; const cen = () => E.interiorPt(z.ring);
+    if (!E.HID.z) E.zones.forEach(z => { if (z === skip || secZ(z) !== sec || z.of || z.allFinca || z.ring.length < 3) return; const cen = () => E.interiorPt(z.ring);
       E.addHandle('mv', cen, (x, zz) => { const c = cen(), dx = x - c[0], dz = zz - c[1]; z.ring = z.ring.map(q => [q[0] + dx, q[1] + dz]); E.buildZone(z); }); }); }
 }

@@ -121,14 +121,16 @@ export default function (E) {
     if (!isNew) z.of = null;   // si en canvies la forma, ja no segueix el bancal
     const backup = JSON.stringify({...z, _c:undefined});
     $('zTitle').textContent = isNew ? 'Nueva zona' : 'Editar zona'; $('zName').value = z.name;
-    $('zSub').textContent = isNew ? 'Clic para poner puntos. Clic en el primer punto (o doble clic) para cerrarla. Se pueden solapar.' : 'Arrastra los puntos para ajustarla. Los + añaden un punto.';
+    $('zSub').textContent = isNew ? 'Clic para poner puntos. Clic en el primer punto (o doble clic) para cerrarla. Se pueden solapar.' : 'Arrastra los puntos para ajustarla, ✥ para moverla entera. Los + añaden un punto.';
     const pick = c => { z.color = c; E.swatches(c, pick); if (!E.sess.drawing) E.buildZone(z); E.zPrev(); }; E.swatches(z.color, pick);
     const s = { z, drawing:isNew, hint:isNew ? 'Clic para poner puntos · Clic en el primer punto o doble clic para cerrar la zona' : 'Arrastra los puntos · + añade un punto',
       ring:() => z.ring, minPts:isNew ? 1 : 3, snap:() => JSON.stringify(z.ring), restore:x => { z.ring = JSON.parse(x); },
       changed:() => { E.zPrev(); if (!s.drawing) E.buildZone(z); },
-      handles:() => { if (s.drawing) z.ring.forEach((_, i) => E.addHandle(i ? 'v' : 'first', () => z.ring[i], (x, q) => { const sn = E.wSnap(x, q); z.ring[i] = [sn[0], sn[1]]; }, {idx:i, click:i ? null : () => E.zClose()})); else E.ringHandles(() => z.ring, true, 'v', ''); },
+      handles:() => { if (s.drawing) z.ring.forEach((_, i) => E.addHandle(i ? 'v' : 'first', () => z.ring[i], (x, q) => { const sn = E.wSnap(x, q); z.ring[i] = [sn[0], sn[1]]; }, {idx:i, click:i ? null : () => E.zClose()})); else { E.ringHandles(() => z.ring, true, 'v', '');
+        if (!z.allFinca) { let cen = E.interiorPt(z.ring); E.addHandle('mv', () => cen, (x, q) => { const dx = x - cen[0], dz = q - cen[1]; z.ring = z.ring.map(p => [p[0] + dx, p[1] + dz]); cen = [x, q]; }); }   // ✥ para mover la zona entera
+        E.moveHandles(z.kind === 'agua' ? 'a' : 'c', z); } },
       cancel:() => { E.zPrevClear(); if (isNew) { E.zones = E.zones.filter(o => o !== z); E.dropZone(z); } else { Object.assign(z, JSON.parse(backup)); E.buildZone(z); } E.endSession(); },
-      save:() => { if (s.drawing && !E.zClose()) return; z.name = ($('zName').value || '').trim() || z.name; E.zPrevClear(); E.saveZones(); E.buildZone(z); E.endSession(null, () => { if (z.kind === 'cultivo' && isNew) E.openCultivo(true); else E.showZone(z); }); } };
+      save:() => { if (s.drawing && !E.zClose()) return; z.name = ($('zName').value || '').trim() || z.name; E.zPrevClear(); E.saveZones(); E.saveMarks(); E.buildZone(z); E.endSession(null, () => { if (z.kind === 'cultivo' && isNew) E.openCultivo(true); else E.showZone(z); }); } };
     E.startSession(isNew ? 'zdraw' : 'zedit', 'zpanel', E.ringPose(isNew ? E.fincaRing : z.ring, isNew ? 1.1 : 1.5), s); E.zPrev();
   }
 

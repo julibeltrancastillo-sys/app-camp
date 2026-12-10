@@ -46,26 +46,18 @@ export default function (E) {
     $('capPop').addEventListener('pointerup', () => { dr = null; }); }
   document.addEventListener('pointerdown', e => { if (!document.querySelector('.pop.on')) return; if (e.target.closest('.pop, .db[data-p], #toast')) return; E.closePops(); }, true);
   // controles: una sola fuente para la ayuda y para el mensaje central
-  E.controlsHTML = () => `<div class="ctiles">
-      <div class="ct"><i>✋</i><b>Mover</b><span>Arrastrar</span></div>
-      <div class="ct"><i>🔄</i><b>Girar</b><span>Clic der. + arrastrar</span></div>
-      <div class="ct"><i>🔍</i><b>Acercar</b><span>Rueda</span></div>
-      <div class="ct"><i>👆</i><b>Poner</b><span>Clic · doble clic = terminar</span></div>
-      <div class="ct"><i>✖️</i><b>Cancelar</b><span>Esc o clic der.</span></div>
-      <div class="ct"><i>↩️</i><b>Deshacer</b><span>Ctrl + Z</span></div></div>
-    <p class="ctouch">📱 Móvil: 1 dedo mueve · 2 dedos giran y acercan · toca para poner</p>`;
-  E.buttonsHTML = () => `<div class="ctiles cb">
-      <div class="ct"><i>⛰️</i><b>Terreno</b><span>Forma de la finca</span></div>
-      <div class="ct"><i>🌱</i><b>Zonas</b><span>Cultivos y lugares</span></div>
-      <div class="ct"><i>🧽</i><b>Borrar</b><span>Quitar algo</span></div>
-      <div class="ct"><i>🗂️</i><b>Capas</b><span>Qué se ve</span></div>
-      <div class="ct"><i>👁️</i><b>Vista</b><span>Información</span></div>
-      <div class="ct"><i>⚙️</i><b>Ajustes</b><span>Copias y datos</span></div></div>`;
+  const row = (a, b) => `<div class="crow"><span>${a}</span><b>${b}</b></div>`;
+  E.controlsHTML = () => `<div class="cgrid">
+      <section class="cc"><h5>Moverte por el mapa</h5>${row('Mover la vista', '<kbd>Arrastrar</kbd>')}${row('Girar e inclinar', '<kbd>Clic der.</kbd> + arrastrar')}${row('Acercar', '<kbd>Rueda</kbd>')}</section>
+      <section class="cc"><h5>Dibujar y colocar</h5>${row('Poner un punto o elemento', '<kbd>Clic</kbd>')}${row('Cerrar una línea o zona', '<kbd>Doble clic</kbd>')}${row('Mover algo', 'arrastra su <kbd>✥</kbd>')}</section>
+      <section class="cc"><h5>Cancelar y corregir</h5>${row('Cancelar lo que haces', '<kbd>Esc</kbd> o <kbd>Clic der.</kbd>')}${row('Cerrar la herramienta', 'la <kbd>×</kbd>')}${row('Deshacer', '<kbd>Ctrl</kbd> + <kbd>Z</kbd>')}</section>
+      <section class="cc"><h5>En el móvil</h5>${row('Mover la vista', '1 dedo')}${row('Girar, inclinar, acercar', '2 dedos')}${row('Poner o elegir', 'tocar')}</section></div>`;
+  E.buttonsHTML = () => `<div class="cbl">${[['Terreno', 'forma de la finca: límite, bancales, caminos'], ['Zonas', 'cultivos, árboles, lugares y agua'], ['Borrar', 'toca algo para quitarlo'], ['Capas', 'qué se ve y lista de todo'], ['Vista', 'mostrar u ocultar información'], ['Ajustes', 'copias, exportar y empezar de cero']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
   E.renderHelp = () => { const n = E.REQ().filter(E.resolved).length, tot = E.REQ().length, pc = Math.round(100 * n / tot);
-    $('helpBody').innerHTML = `<details class="hd" open><summary>Guía «Construye tu primera finca»</summary><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %${E.G.fin ? ' · terminada' : ''}</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
+    $('helpBody').innerHTML = `<details class="hd"><summary>Guía «Construye tu primera finca»</summary><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %${E.G.fin ? ' · terminada' : ''}</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
         <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button></details>
       <details class="hd"><summary>Muros de un bancal</summary><p class="note" style="margin:4px 0 8px">Cómo cambiar un bancal de talud a muro de piedra.</p><button class="btn pri aj" id="hMuros">Ver cómo se hace</button></details>
-      <details class="hd" open><summary>Controles</summary><p class="note" style="margin:4px 0 8px">Cómo se maneja el mapa y qué hace cada botón.</p><button class="btn pri aj" id="hCtrl">Ver los controles</button></details>`;
+      <details class="hd"><summary>Controles</summary><p class="note" style="margin:4px 0 8px">Cómo se maneja el mapa y qué hace cada botón.</p><button class="btn pri aj" id="hCtrl">Ver los controles</button></details>`;
     $('hCtrl').onclick = () => { E.closePops(); E.showControls(); };
     $('hMuros').onclick = () => { E.closePops(); E.tipMuros(E.faces.length > 1 ? E.faces.slice(1) : null, true); };
     $('hGuide').onclick = () => { E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); };
