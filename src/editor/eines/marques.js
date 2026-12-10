@@ -28,7 +28,7 @@ export default function (E) {
   E.ARBOLES = ['Olivo', 'Almendro', 'Higuera', 'Nogal', 'Cerezo', 'Melocotonero', 'Albaricoquero', 'Ciruelo', 'Manzano', 'Peral', 'Membrillero', 'Granado', 'Caqui', 'Algarrobo', 'Avellano', 'Limonero', 'Naranjo', 'Kiwi', 'Vid (parra)', 'Pino', 'Encina', 'Chopo'];
   E.mkMat = c => new THREE.MeshStandardMaterial({color:c, roughness:.85});
   E.trunkM = E.mkMat(0x6d5236); E.leafM = E.mkMat(0x4d7a33); E.pinM = E.mkMat(0xfffaf0); E.waterM = new THREE.MeshStandardMaterial({color:0x3d86c6, roughness:.3, metalness:.1});
-  E.marks.forEach(E.buildMark);
+  E.marks.forEach(m => { if (m.shape !== 'rect') E.buildMark(m); });   // los edificios se dibujan más tarde (paso 1956), cuando ya existen sus estilos
   E.applyHidM = () => { Object.entries(E.mG).forEach(([l, g]) => g.visible = !E.HID[l]); };
   E.applyHidM();
     }],
