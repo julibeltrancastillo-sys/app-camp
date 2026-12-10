@@ -87,6 +87,7 @@ await check('Terreno › Bancales: una línia que no tanca cap bancal no es desa
   await p.screenshot({ path: `${shots}-5-bancal.png`, ...SHOT });
   return (await countKind('muro')) === n0;   // des de la tanda 2, un mur ha d'anar d'una vora a una altra
 });
+await check('Reinici amb dades desades: la finca es torna a construir', async () => { await p.reload(); await p.waitForTimeout(20000); const t = await p.evaluate(() => document.getElementById('loadmsg')?.textContent || ''); if (t) console.log('loadmsg:', t); return !t; });
 await check('Sense errors a la consola', () => errors.length === 0);
 
 console.log(results.map((r) => r.join('  ')).join('\n'));
