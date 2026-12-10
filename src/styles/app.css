@@ -288,3 +288,18 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 .murs{margin-top:10px;padding:10px;border-radius:12px;background:#faf5e9}.murs .lbl{margin-top:0}
 .tile .cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 #lpanel .link{background:none;border:0;color:var(--pri);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px 0}
+
+/* ---- tanda 3: Capas */
+#capPop{width:360px}
+.lhead{display:flex;align-items:center;padding:2px 4px 6px;cursor:grab}.lhead b{flex:1;font-size:15px}
+.lmin{width:32px;height:32px;border:0;border-radius:50%;background:#f1ece0;cursor:pointer;font-size:18px;line-height:1}
+#legend.collapsed .lbody{display:none}
+.lhelp{margin:0 4px 6px;font-size:13px;color:var(--mute)}.lhelp summary{cursor:pointer}.lhelp p{margin:4px 0}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 4px 8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#legend section[hidden]{display:none}
+.pPin{position:absolute;top:8px;right:44px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:15px;opacity:.5}.pPin[aria-pressed=true]{opacity:1;background:#f1ece0}
+#capPop.pinned{box-shadow:0 0 0 2px var(--pri),0 6px 24px rgba(0,0,0,.2)}
+
+.lab{pointer-events:auto;cursor:pointer}body.playmode .lab,body.delmode .lab{pointer-events:none}
+.lmin{position:absolute;top:8px;right:80px}#legL .lmin{right:10px}.lhead{min-height:32px}

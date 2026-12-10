@@ -33,17 +33,25 @@ export default function (E) {
     const cult = E.zones.filter(z => z.kind !== 'agua'), agua = E.zones.filter(z => z.kind === 'agua');
     const mk = c => E.marks.filter(m => m.cat === c), mrow = m => row('m', m.id, E.CATCOL[m.cat], m.name, m.shape === 'rect' ? fmt(areaOf(m.pts), 0) + ' m²' : m.pts.length > 1 ? fmt(m.pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - m.pts[i-1][0], q[1] - m.pts[i-1][1]) : 0, 0), 0) + ' m' : (m.type !== m.name.replace(/ \d+$/, '') ? m.type : ''));
     const zx = z => fmt(areaOf(z.ring), 0) + ' m²' + (z.kind === 'agua' ? '' : ' · ' + ({herbaceos:'herbáceos', lenosos:'leñosos', ganaderia:'ganadería'}[z.tipo] || 'zona') + (z.cub ? ' · cubierta' : ''));
-    let h = `<div class="ttl">Capas</div>`;
-    h += `<h3>Terreno</h3>` + row('f', '', '#ff8a3d', 'Límite de la finca', Math.round(areaOf(E.fincaRing)).toLocaleString('es-ES') + ' m²', false);
+    const GR = [['todo', 'Todo'], ['terreno', 'Terreno'], ['cultivos', 'Cultivos'], ['arboles', 'Árboles'], ['lugares', 'Lugares'], ['agua', 'Agua']];
+    let h = `<div class="lhead"><b>Capas</b><button class="lmin" id="lMin" aria-label="${E.legMin ? 'Mostrar' : 'Plegar'} la lista" title="${E.legMin ? 'Mostrar' : 'Plegar'}">${E.legMin ? '+' : '–'}</button></div>`
+      + `<div class="lbody"><details class="lhelp"><summary>¿Qué es esto?</summary><p>Todo lo que hay en tu finca. Toca un nombre para ir a él y ver su ficha. «ocultar» lo esconde del mapa sin borrarlo; la papelera sí lo borra.</p></details>`
+      + `<div class="lchips" role="group" aria-label="Filtrar">${GR.map(([k, n]) => `<button class="chip" data-g="${k}" aria-pressed="${(E.legF || 'todo') === k}">${n}</button>`).join('')}</div>`;
+    h += `<section data-g="terreno"><h3>Terreno</h3>` + row('f', '', '#ff8a3d', 'Límite de la finca', Math.round(areaOf(E.fincaRing)).toLocaleString('es-ES') + ' m²', false);
     h += `<h4>Bancales (${E.faces.length})</h4>` + (E.faces.length ? E.faces.map(t => row('t', t.id, t.mode === 'natural' ? '#93a96f' : '#b9a88a', t.name, (t.mode === 'natural' ? 'natural · ' : t.mode === 'incl' ? 'inclinado · ' : 'llano · ') + Math.round(areaOf(t.ring)) + ' m²', E.faces.length > 1)).join('') : none('Pon muros para dividir la finca en bancales.'));
     if (E.walls.length) h += `<h4>Líneas de bancal (${E.walls.length})</h4>` + E.walls.map((w, i) => row('w', i, '#8b7a62', 'Línea ' + (i + 1), fmt(w.pts.reduce((a, q, k) => k ? a + Math.hypot(q[0] - w.pts[k-1][0], q[1] - w.pts[k-1][1]) : 0, 0), 0) + ' m')).join('');
     h += `<h4>Caminos (${E.paths.length})${eye('p', 'caminos')}</h4>` + (E.paths.length ? E.paths.map(q => row('p', q.id, '#d9c7a0', q.name, fmt(E.pathPlan(q).len, 0) + ' m')).join('') : none('Ninguno todavía.'));
-    h += `<h3>Cultivos (${cult.length + E.beds.length})${eye('z', 'zonas')}</h3>` + (cult.length ? cult.map(z => row('z', z.id, z.color, z.name, zx(z))).join('') : none('Ninguna zona de cultivo todavía.'));
+    h += `</section><section data-g="cultivos"><h3>Cultivos (${cult.length + E.beds.length})${eye('z', 'zonas')}</h3>` + (cult.length ? cult.map(z => row('z', z.id, z.color, z.name, zx(z))).join('') : none('Ninguna zona de cultivo todavía.'));
     if (E.beds.length) h += E.beds.map(b => row('b', b.id, '#6b4a30', b.name, Math.round(b.L*b.W) + ' m²')).join('');
-    h += `<h3>Árboles (${mk('arbol').length})${eye('A', 'árboles')}</h3>` + (mk('arbol').length ? mk('arbol').map(mrow).join('') : none('Ninguno todavía.'));
-    h += `<h3>Lugares (${mk('lugar').length})${eye('L', 'lugares')}</h3>` + (mk('lugar').length ? mk('lugar').map(mrow).join('') : none('Ninguno todavía.'));
-    h += `<h3>Agua (${mk('agua').length + agua.length})${eye('W', 'agua')}</h3>` + (mk('agua').length + agua.length ? mk('agua').map(mrow).join('') + agua.map(z => row('z', z.id, z.color, z.name, zx(z))).join('') : none('Ninguna todavía.'));
-    $('legend').innerHTML = h;
+    h += `</section><section data-g="arboles"><h3>Árboles (${mk('arbol').length})${eye('A', 'árboles')}</h3>` + (mk('arbol').length ? mk('arbol').map(mrow).join('') : none('Ninguno todavía.'));
+    h += `</section><section data-g="lugares"><h3>Lugares (${mk('lugar').length})${eye('L', 'lugares')}</h3>` + (mk('lugar').length ? mk('lugar').map(mrow).join('') : none('Ninguno todavía.'));
+    h += `</section><section data-g="agua"><h3>Agua (${mk('agua').length + agua.length})${eye('W', 'agua')}</h3>` + (mk('agua').length + agua.length ? mk('agua').map(mrow).join('') + agua.map(z => row('z', z.id, z.color, z.name, zx(z))).join('') : none('Ninguna todavía.'));
+    h += '</section></div>';
+    $('legend').innerHTML = h; $('legend').classList.toggle('collapsed', !!E.legMin);
+    const applyF = () => { const f = E.legF || 'todo'; $('legend').querySelectorAll('section[data-g]').forEach(x => { x.hidden = f !== 'todo' && x.dataset.g !== f; });
+      $('legend').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.g === f))); };
+    $('legend').querySelectorAll('.chip').forEach(c => c.onclick = () => { E.legF = c.dataset.g; applyF(); }); applyF();
+    $('lMin').onclick = () => { E.legMin = !E.legMin; E.renderLegend(); };
     $('legend').querySelectorAll('.eye').forEach(e => e.onclick = ev => { ev.stopPropagation(); E.HID[e.dataset.l] = !E.HID[e.dataset.l]; E.applyHid(); E.renderLegend(); });
     $('legend').querySelectorAll('[data-del]').forEach(b => b.onclick = ev => { ev.stopPropagation(); if (E.sess) return; const [k, id] = b.dataset.del.split(':');
       if (k === 't') { const t = E.faces.find(x => x.id === id); if (t) E.removeBancal(t); return; }
@@ -59,5 +67,5 @@ export default function (E) {
     if (typeof E.renderGuide === 'function') E.renderGuide();
   }
 
-  function placeLegend() { const off = E.G.off; document.body.classList.toggle('legleft', off); (off ? $('legL') : $('capPop')).appendChild($('legend')); if (!$('capNote')) $('capPop').insertAdjacentHTML('afterbegin', '<p class="note" id="capNote">La leyenda está a la izquierda: ahí puedes ocultar o borrar cada cosa.</p>'); $('capNote').style.display = off ? '' : 'none'; }
+  function placeLegend() { const off = E.G.off; document.body.classList.toggle('legleft', off); (off ? $('legL') : $('capPop')).appendChild($('legend')); if (!$('capNote')) $('capPop').insertAdjacentHTML('afterbegin', '<p class="note" id="capNote">La lista está a la izquierda.</p>'); $('capNote').style.display = off ? '' : 'none'; }
 }

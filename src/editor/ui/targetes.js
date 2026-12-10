@@ -61,9 +61,10 @@ export default function (E) {
       murs = `<div class="murs"><div class="lbl">Muros del bancal</div><div class="seg" role="group"><button class="btn sm" id="kMur" aria-pressed="${!t.talAll && !(t.tal && t.tal.length)}">Todos con muro</button><button class="btn sm" id="kTal" aria-pressed="${!!t.talAll}">Todos en talud</button></div><p class="note">O toca un muro en el mapa para cambiar solo ese borde.</p></div>`; }
     $('infoBody').innerHTML = `${E.nameIn(t.name)}<p class="sub">${nat ? 'Terreno natural' : 'Bancal con muro de piedra'} · ${fmt(areaOf(t.ring), 0)} m²</p>
       <div class="stats">${E.stat(alt, 'Altitud')}${nat ? E.stat('—', 'Muro') : E.stat(fmt(st.wmax, 1) + ' m', 'Muro más alto')}</div>
+      ${murs}<details class="more2"><summary>Editar suelo y altura</summary>
       <div class="lbl">Cómo es el suelo</div>
       <div class="seg" role="group" aria-label="Cómo es el suelo"><button class="btn" id="mPla" aria-pressed="${t.mode === 'pla'}">Llano</button><button class="btn" id="mIncl" aria-pressed="${incl}">Inclinado</button><button class="btn" id="mNat" aria-pressed="${nat}">Natural</button></div>
-      <p class="note">${E.MODE_TXT[t.mode]}</p>${murs}${ctl ? `<details class="more2"><summary>Más ajustes</summary>${ctl}</details>` : ''}<div class="zlist" id="zlist"></div>
+      <p class="note">${E.MODE_TXT[t.mode]}</p>${ctl}</details><div class="zlist" id="zlist"></div>
       ${E.faces.length > 1 ? '<button class="btn ghost" id="kDelB" style="width:100%;margin-top:10px">Quitar este bancal (se une al de al lado)</button>' : ''}
       <p class="note" style="margin-top:10px">Para cambiar su forma, mueve sus líneas (Terreno › Bancales). Toca un borde para cambiar su altura.</p>`;
     { const zs = E.zones.filter(z => z.of === t.id || (z.ring && !z.allFinca && inPoly(...centroid(z.ring), t.ring)));

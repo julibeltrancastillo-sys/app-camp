@@ -32,12 +32,18 @@ export default function (E) {
   $('viewPop').append(...[...$('view').querySelector('.vbody').children]);
   $('capPop').append($('legend'));
   E.dMode = null; E.delMode = false;
-  E.closePops = () => { document.querySelectorAll('.pop').forEach(q => q.classList.remove('on')); document.querySelectorAll('.db[data-p]').forEach(q => q.setAttribute('aria-pressed', 'false')); };
+  E.closePops = () => { document.querySelectorAll('.pop:not(.pinned)').forEach(q => q.classList.remove('on')); document.querySelectorAll('.db[data-p]').forEach(q => q.setAttribute('aria-pressed', String(!!$(q.dataset.p)?.classList.contains('pinned')))); };
   document.querySelectorAll('.db[data-m]').forEach(x => x.onclick = () => { if (E.sess) { if (!E.sess.light) return; E.closeLight(); } E.setDock(x.dataset.m); });
   document.querySelectorAll('.db[data-p]').forEach(x => x.onclick = () => { const p = $(x.dataset.p), on = !p.classList.contains('on'); E.closePops(); if (E.dMode) E.setDock(E.dMode); p.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); if (on && p.id === 'helpPop') E.renderHelp(); });
   // cada desplegable tiene su ×, y se cierra al tocar fuera
   document.querySelectorAll('.pop').forEach(p => p.insertAdjacentHTML('afterbegin', '<button class="pX" aria-label="Cerrar" title="Cerrar">×</button>'));
-  document.querySelectorAll('.pop .pX').forEach(b => b.onclick = () => E.closePops());
+  document.querySelectorAll('.pop .pX').forEach(b => b.onclick = () => { const p = b.closest('.pop'); p.classList.remove('pinned', 'on'); E.closePops(); });
+  // Capas se puede fijar (📌 no se cierra al tocar fuera) y mover arrastrando su título
+  $('capPop').insertAdjacentHTML('afterbegin', '<button class="pPin" id="capPin" aria-pressed="false" aria-label="Fijar" title="Fijar: no se cierra al tocar fuera">📌</button>');
+  $('capPin').onclick = () => { const on = !$('capPop').classList.contains('pinned'); $('capPop').classList.toggle('pinned', on); $('capPin').setAttribute('aria-pressed', String(on)); };
+  { let dr = null; $('capPop').addEventListener('pointerdown', e => { if (!e.target.closest('.lhead b, .ttl')) return; const r = $('capPop').getBoundingClientRect(); dr = {dx:e.clientX - r.left, dy:e.clientY - r.top}; $('capPop').setPointerCapture(e.pointerId); });
+    $('capPop').addEventListener('pointermove', e => { if (!dr) return; const p = $('capPop'); p.style.left = Math.max(0, Math.min(innerWidth - 120, e.clientX - dr.dx)) + 'px'; p.style.top = Math.max(0, Math.min(innerHeight - 60, e.clientY - dr.dy)) + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; });
+    $('capPop').addEventListener('pointerup', () => { dr = null; }); }
   document.addEventListener('pointerdown', e => { if (!document.querySelector('.pop.on')) return; if (e.target.closest('.pop, .db[data-p], #toast')) return; E.closePops(); }, true);
   E.renderHelp = () => { const n = E.STEPS.filter(s => s.done()).length, tot = E.STEPS.length, pc = Math.round(100 * n / tot);
     $('helpBody').innerHTML = `<div class="hsec">Guías</div><div class="hrow"><div><b>Construye tu primera finca</b><span>${n} de ${tot} · ${pc} %${E.G.fin ? ' · terminada' : ''}</span><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>

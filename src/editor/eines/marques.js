@@ -48,7 +48,10 @@ export default function (E) {
   $('aPis').onclick = () => E.aZone('piscina');
   $('aOtr').onclick = () => { E.sess = null; E.openMark('agua', ''); $('kQ').parentElement.style.display = ''; $('kQ').placeholder = 'Fuente, aljibe, abrevadero…'; };
   $('aBal').onclick = () => E.aZone('balsa');
-  E.openAgua = () => { E.QD.make = null; E.QD.pts = []; E.startSession('apick', 'apanel', null, {light:true, hint:'Elige qué quieres marcar', snap:() => '', restore:() => {}, cancel:E.qdCancel, save:() => E.endSession()}); $('aNote').textContent = ''; ['aPis', 'aBal'].forEach(i => E.setPressed(i, false)); };
+  // Agua: el botón elegido queda marcado (como en Zona de cultivo)
+  E.AGUA_BTNS = ['aAce', 'aDep', 'aRio', 'aPis', 'aBal', 'aOtr'];
+  E.AGUA_BTNS.forEach(id => $(id).addEventListener('click', () => E.AGUA_BTNS.forEach(i => E.setPressed(i, i === id))));
+  E.openAgua = () => { E.QD.make = null; E.QD.pts = []; E.startSession('apick', 'apanel', null, {light:true, hint:'Elige qué quieres marcar', snap:() => '', restore:() => {}, cancel:E.qdCancel, save:() => E.endSession()}); $('aNote').textContent = ''; E.AGUA_BTNS.forEach(i => E.setPressed(i, false)); };
     }],
     [1956, () => {
   // marcas ya existentes que ahora se dibujan distinto
