@@ -13,7 +13,9 @@ export default function (E) {
     [1876, () => {
   // ---- Borrar: resalta en rojo lo que vas a borrar (en móvil: primer toque resalta, segundo borra)
   E.tip = $('delTip');
-  E.hovT = 0; E.armed = null;
+  E.hovT = 0; E.armed = null; E.curHit = null;
+  // tocar el nombre «Borrar «…»» que sale junto al cursor también borra (antes solo quedaba el resaltado rojo)
+  E.tip.onclick = e => { e.stopPropagation(); const h = E.curHit; if (h && E.delMode && !E.sess) E.delItem(h[0], h[1]); };
   E.canvas.addEventListener('pointermove', e => { if (!E.delMode || E.sess || e.pointerType === 'touch' || e.buttons) return; const t = performance.now(); if (t - E.hovT < 70) return; E.hovT = t;
     E.delHover(E.hitForDelete(e, E.groundHit(e)), e); });
     }],
@@ -46,6 +48,7 @@ export default function (E) {
   }
 
   function delHover(hit, e) {
+    E.curHit = hit || null;
     if (!hit) { E.clearHi(); E.tip.classList.remove('on'); E.armed = null; return; }
     const [k, it] = hit;
     if (k === 'z') E.highlight(it.ring, true, 0xff3b30);

@@ -233,7 +233,7 @@ body.editing #lookT{display:none}
 .xb{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:999px;border:2px solid #fff;background:rgba(34,40,31,.82);color:#fff;font:600 12.5px Figtree,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .xb i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e04a3a;font-size:15px;line-height:1}
 .xb:hover i{background:#c0392b}
-#delTip{position:fixed;padding:6px 10px;font-size:13.5px;font-weight:700;color:#c0392b;z-index:8;display:none;pointer-events:none}#delTip.on{display:block}
+#delTip{position:fixed;padding:6px 10px;font-size:13.5px;font-weight:700;color:#c0392b;z-index:8;display:none;pointer-events:auto;cursor:pointer}#delTip.on{display:block}
 #welcome{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;padding:0 12px 120px;pointer-events:none}#welcome[hidden]{display:none}
 #welcome .wl{max-width:440px;padding:20px;pointer-events:auto}#welcome h2{margin:0 0 6px;font-size:21px}#welcome p{margin:0 0 8px;font-size:15px}
 #wLoad[hidden],#wCard[hidden]{display:none!important}#wLoad{display:flex;align-items:center;gap:12px;font-size:16px}
