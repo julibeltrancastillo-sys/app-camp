@@ -240,9 +240,11 @@ export default function (E) {
       const near = q => { let best = null, bd = 8; E.wallSegs(null).forEach(([a, b]) => { const dx = b[0]-a[0], dz = b[1]-a[1], l2 = dx*dx + dz*dz || 1, k = Math.max(0, Math.min(1, ((q[0]-a[0])*dx + (q[1]-a[1])*dz)/l2)), px = a[0] + dx*k, pz = a[1] + dz*k, d = Math.hypot(px - q[0], pz - q[1]); if (d < bd) { bd = d; best = [px, pz]; } }); return best; };
       [[0, 'snap0'], [n, 'snapN']].forEach(([i]) => { if (!E.wcur.snap[i]) { const b = near(P[i]); if (b) { P[i] = b; E.wcur.snap[i] = true; } } });
       const open = !E.wcur.snap[0] || !E.wcur.snap[n];   // una línea que no llega a los dos lados no parte la finca
-      E.walls.push(open ? {id:'w' + Date.now().toString(36), pts:P, open:true} : {id:'w' + Date.now().toString(36), pts:P});
-      if (!open && typeof E.bancalHits === 'function') E.bancalHits(P);
-      if (open) E.showHint('Esta línea no cierra ningún bancal: queda como un desnivel suave. Para hacer un bancal, llévala de un borde a otro (límite u otra línea).', 7000); }
+      // un muro tiene que cerrar un bancal: si no llega a los dos lados, se sigue dibujando (Esc lo descarta)
+      if (open) { E.showHint('Un muro tiene que ir de un borde a otro (el límite u otra línea) para formar un bancal. Sigue dibujando hasta tocar un borde, o pulsa Esc para descartarla.', 7000); E.wDraw(); return; }
+      E.walls.push({id:'w' + Date.now().toString(36), pts:P});
+      if (typeof E.bancalHits === 'function') E.bancalHits(P);
+      if (!load('finca3d.v13.aviso.muro', false)) { store('finca3d.v13.aviso.muro', true); E.showHint('¡Primer muro! Toca un bancal para cambiarle la altura, o toca un borde (muro) para ponerlo con muro o en talud.', 9000); } }
     E.wcur = null; E.cursorPt = null; E.rebuildHandles(); E.sess.changed(); E.commit();
   }
 

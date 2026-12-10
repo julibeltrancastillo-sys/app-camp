@@ -40,7 +40,7 @@ export default function (E) {
     const backup = JSON.stringify(E.fincaRing); E.catRef.visible = true;
     const restore = s => { E.fincaRing.length = 0; JSON.parse(s).forEach(q => E.fincaRing.push(q)); };
     E.startSession('limit', 'lpanel', E.ringPose(E.fincaRing), {
-      hint:'Arrastra los puntos · + añade un punto · Clic en un punto y «Quitar punto» · Arrastra el terreno para moverte',
+      hint:'Arrastra los puntos · + añade un punto · Arrastra el terreno para moverte',
       ring:() => E.fincaRing, minPts:3, snap:() => JSON.stringify(E.fincaRing), restore,
       changed:() => { E.updLimit(); E.buildBoundary(); }, handles:() => E.ringHandles(() => E.fincaRing, true),
       cancel:() => { restore(backup); E.buildBoundary(); E.endSession(); } });

@@ -52,7 +52,7 @@ export default function (E) {
     const cur = E.curStep(), nd = E.STEPS.filter(s => s.done()).length; if (E.openStep == null && cur) E.openStep = cur.n;
     const isMin = E.G.min ?? true; el.classList.toggle('min', isMin);
     let h = `<button class="ghd" id="gHd" aria-expanded="${!isMin}"><b>Construye tu primera finca</b><span>${nd} de ${E.STEPS.length}</span><i class="gmin">${isMin ? '▾' : '▴'}</i></button><button class="gX" id="gX" aria-label="Cerrar la guía" title="Cerrar la guía">×</button><div class="gbar"><i style="width:${nd/E.STEPS.length*100}%"></i></div>${isMin ? '' : '<p class="gtip">Usa la foto satélite como guía: lo que queda es el dibujo. Aproximado es suficiente.</p>'}`
-      + (isMin && cur ? `<div class="gnow"><span>Ahora: <b>${E.STEPS.indexOf(cur) + 1}. ${cur.t}</b><small>${cur.why}</small></span><button class="btn pri sm gg" data-n="${cur.n}">Enséñame</button></div>` : '') + `<div class="gl">`;
+      + (isMin && cur ? `<div class="gnow"><span>Ahora: <b>${E.STEPS.indexOf(cur) + 1}. ${cur.t}</b><small>${cur.why}</small></span><button class="btn pri sm gg" data-n="${cur.n}">Enséñame</button><button class="btn ghost sm gnx" data-n="${cur.n}" title="Pasar al siguiente paso">Siguiente ›</button></div>` : '') + `<div class="gl">`;
     let sec = '';
     E.STEPS.forEach((s, ix) => { if (s.sec !== sec) { sec = s.sec; h += `<div class="gsec">${s.n === 1 ? '1 · Terreno' : '2 · Zonas'}</div>`; }
       const d = s.done(), sk = !d && E.G.skip.includes(s.n), now = cur && cur.n === s.n, op = E.openStep === s.n;
@@ -66,6 +66,7 @@ export default function (E) {
     $('gHd').onclick = () => { E.G.min = !isMin; E.saveG(); E.renderGuide(); };
     el.querySelectorAll('.gh').forEach(b => b.onclick = () => { E.openStep = E.openStep === +b.dataset.n ? -1 : +b.dataset.n; E.renderGuide(); });
     el.querySelectorAll('.gg').forEach(b => b.onclick = () => { if (E.sess) return; const s = E.STEPS.find(x => x.n === +b.dataset.n); E.startCoach(s); });
+    el.querySelectorAll('.gnx').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (!E.G.skip.includes(n)) E.G.skip.push(n); E.saveG(); E.openStep = null; E.renderGuide(); });
     el.querySelectorAll('.gs').forEach(b => b.onclick = () => { const n = +b.dataset.n, s = E.STEPS.find(x => x.n === n);
       if (s.ok) { if (!E.G.ok.includes(n)) E.G.ok.push(n); } else if (E.G.skip.includes(n)) E.G.skip = E.G.skip.filter(x => x !== n); else E.G.skip.push(n);
       E.saveG(); E.openStep = null; E.renderGuide(); });

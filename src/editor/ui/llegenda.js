@@ -16,7 +16,7 @@ export default function (E) {
     [2213, () => {
   // ---- al acabar la guía, la leyenda (capas) se queda a la izquierda
   document.body.insertAdjacentHTML('beforeend', '<aside id="legL" class="card"><div class="ttl">Leyenda</div></aside>');
-  window.__f3d = {ring:() => E.fincaRing.map(q => [...q]), nameDlg:() => E.openNameDlg(), st:() => ({mode: E.mode, sess:!!E.sess, light:!!(E.sess && E.sess.light), ctl:E.controls.enabled, anim:!!E.anim, dock:[...document.querySelectorAll("#dock .db")].map(b => b.disabled ? 1 : 0).join("")})};
+  window.__f3d = {marksInScene:() => ({marks:E.marks.length, objs:E.mObjs.size, kids:Object.values(E.mG).map(g => g.children.length)}), ring:() => E.fincaRing.map(q => [...q]), nameDlg:() => E.openNameDlg(), st:() => ({mode: E.mode, sess:!!E.sess, light:!!(E.sess && E.sess.light), ctl:E.controls.enabled, anim:!!E.anim, dock:[...document.querySelectorAll("#dock .db")].map(b => b.disabled ? 1 : 0).join("")})};
   E.V13 = true;
   E.placeLegend();
   E.renderLegend();

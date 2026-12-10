@@ -278,3 +278,13 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 .hbar{height:6px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--pri)}
 .hkeys{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.6}.hkeys kbd{background:#f1ece0;border-radius:5px;padding:1px 6px;font-size:12px}
 @media(max-width:760px){#modeT{right:10px;top:62px}}
+
+/* ---- tanda 2 */
+.delpt{display:none!important}
+.tin,#fName,#tName,#zName,#pName{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b675e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px!important}
+.zlist{margin-top:10px}.zlist .zr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.zlist .zr i{width:12px;height:12px;border-radius:50%;flex:none}.zlist .zr b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zlist .zr button{width:34px;height:34px;border:0;border-radius:9px;background:#f1ece0;cursor:pointer;font-size:15px}
+.murs{margin-top:10px;padding:10px;border-radius:12px;background:#faf5e9}.murs .lbl{margin-top:0}
+.tile .cdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#lpanel .link{background:none;border:0;color:var(--pri);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px 0}

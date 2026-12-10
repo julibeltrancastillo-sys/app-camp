@@ -137,7 +137,7 @@ export default function (E) {
     $('pSave').textContent = 'Guardar'; $('pCancel').style.display = ''; $('pkNew').style.display = 'none';
     $('pForm').style.display = 'block'; $('pTitle2').textContent = backup ? 'Editar camino' : 'Nuevo camino'; $('pSub2').textContent = 'Haz clic más allá del final para alargarlo, o arrastra el + del final. Arrastra los puntos para moverlos.';
     $('pName').value = q.name; $('pW').value = (q.w || 1.2).toFixed(1);
-    const s = {hint:'Haz clic más allá del final para alargar el camino · Arrastra los puntos · «Quitar punto» para borrar uno', q,
+    const s = {hint:'Haz clic más allá del final para alargar el camino · Arrastra los puntos · ↶ Deshacer si te equivocas', q,
       ring:() => q.pts, minPts:2, snap:() => JSON.stringify(q), restore:x => { Object.assign(q, JSON.parse(x)); },
       changed:() => { E.buildPath(q); E.updPStats(q); E.schedFine(); }, sync:() => { $('pName').value = q.name; $('pW').value = (q.w || 1.2).toFixed(1); },
       handles:() => { q.pts.forEach((_, i) => E.addHandle('v', () => q.pts[i], (x, z) => { q.pts[i] = [x, z]; }, {idx:i}));

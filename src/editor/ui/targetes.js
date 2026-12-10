@@ -5,7 +5,7 @@ import {THREE, OrbitControls, TessellateModifier, polygonClipping, History, expo
   S, HALF, STEP, N, H, heightN} from '../comu.js';
 
 export default function (E) {
-  E.hideInfo = hideInfo; E.showBed = showBed; E.faceFill = faceFill; E.highlightFace = highlightFace; E.showTerrace = showTerrace; E.showPath = showPath; E.showParcel = showParcel;
+  E.hideInfo = hideInfo; E.showBed = showBed; E.faceFill = faceFill; E.highlightFace = highlightFace; E.showTerrace = showTerrace; E.showPath = showPath; E.showParcel = showParcel; E.showMark = showMark;
   return [
     [1263, () => {
   // ---- targetes (estil tauler)
@@ -56,15 +56,20 @@ export default function (E) {
     if (t.mode === 'pla') ctl = step('kH', (S.zmin + t.ha).toFixed(1), 'Altitud del bancal (m)') + `<p class="note">Súbelo o bájalo: los muros de alrededor se ajustan solos.</p>`;
     if (incl) ctl = step('kS', slope.toFixed(0), 'Inclinación (%)') + step('kH', (S.zmin + t.ha).toFixed(1), 'Altitud arriba (m)')
       + `<button class="btn ghost sm" id="kRamp" style="width:100%;margin-top:10px">A ras arriba y rampa hasta el bancal de abajo</button>`;
-    if (!nat) ctl += `<button class="btn ghost sm" id="kFit" style="width:100%;margin-top:8px">Ajustar al terreno</button>`
-      + `<div class="lbl" style="margin-top:10px">Bordes del bancal</div><div class="seg" role="group"><button class="btn sm" id="kMur" aria-pressed="${!t.talAll && !(t.tal && t.tal.length)}">Todos con muro</button><button class="btn sm" id="kTal" aria-pressed="${!!t.talAll}">Todos en talud</button></div><p class="note">O toca un muro para cambiar solo ese borde.</p>`;
+    let murs = '';
+    if (!nat) { ctl += `<button class="btn ghost sm" id="kFit" style="width:100%;margin-top:8px">Ajustar al terreno</button>`;
+      murs = `<div class="murs"><div class="lbl">Muros del bancal</div><div class="seg" role="group"><button class="btn sm" id="kMur" aria-pressed="${!t.talAll && !(t.tal && t.tal.length)}">Todos con muro</button><button class="btn sm" id="kTal" aria-pressed="${!!t.talAll}">Todos en talud</button></div><p class="note">O toca un muro en el mapa para cambiar solo ese borde.</p></div>`; }
     $('infoBody').innerHTML = `${E.nameIn(t.name)}<p class="sub">${nat ? 'Terreno natural' : 'Bancal con muro de piedra'} · ${fmt(areaOf(t.ring), 0)} m²</p>
       <div class="stats">${E.stat(alt, 'Altitud')}${nat ? E.stat('—', 'Muro') : E.stat(fmt(st.wmax, 1) + ' m', 'Muro más alto')}</div>
       <div class="lbl">Cómo es el suelo</div>
       <div class="seg" role="group" aria-label="Cómo es el suelo"><button class="btn" id="mPla" aria-pressed="${t.mode === 'pla'}">Llano</button><button class="btn" id="mIncl" aria-pressed="${incl}">Inclinado</button><button class="btn" id="mNat" aria-pressed="${nat}">Natural</button></div>
-      <p class="note">${E.MODE_TXT[t.mode]}</p>${ctl ? `<details class="more2"><summary>Más ajustes</summary>${ctl}</details>` : ''}
+      <p class="note">${E.MODE_TXT[t.mode]}</p>${murs}${ctl ? `<details class="more2"><summary>Más ajustes</summary>${ctl}</details>` : ''}<div class="zlist" id="zlist"></div>
       ${E.faces.length > 1 ? '<button class="btn ghost" id="kDelB" style="width:100%;margin-top:10px">Quitar este bancal (se une al de al lado)</button>' : ''}
       <p class="note" style="margin-top:10px">Para cambiar su forma, mueve sus líneas (Terreno › Bancales). Toca un borde para cambiar su altura.</p>`;
+    { const zs = E.zones.filter(z => z.of === t.id || (z.ring && !z.allFinca && inPoly(...centroid(z.ring), t.ring)));
+      $('zlist').innerHTML = zs.length ? `<div class="lbl">Zonas en este bancal</div>` + zs.map(z => `<div class="zr"><i style="background:${z.color}"></i><b>${E.esc(z.name)}</b><button data-ze="${z.id}" aria-label="Editar ${E.esc(z.name)}" title="Editar">✎</button><button data-zd="${z.id}" aria-label="Borrar ${E.esc(z.name)}" title="Borrar">×</button></div>`).join('') : '';
+      $('zlist').querySelectorAll('[data-ze]').forEach(b => b.onclick = () => E.showZone(E.zones.find(z => z.id === b.dataset.ze)));
+      $('zlist').querySelectorAll('[data-zd]').forEach(b => b.onclick = () => { E.delItem('z', E.zones.find(z => z.id === b.dataset.zd)); E.showTerrace(t); }); }
     $('info').style.display = 'block';
     E.onName(v => { t.name = v; t.autoName = false; E.saveTerraces(); if (t.mode === 'natural') E.reAll(); else E.buildTerrace(t); });
     const again = () => { const o = $('infoBody').querySelector('details.more2')?.open; E.showTerrace(t); if (o) $('infoBody').querySelector('details.more2')?.setAttribute('open', ''); };   // «Más ajustes» no se cierra al tocar + o −
@@ -85,6 +90,15 @@ export default function (E) {
       $('kMur').onclick = () => { t.talAll = false; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); }; }
     if ($('kDelB')) $('kDelB').onclick = () => E.removeBancal(t);
     if ($('kFit')) $('kFit').onclick = () => apply(() => { if (t.mode === 'incl') E.defaultAB(t); else t.ha = t.hb = +t._m.toFixed(2); });
+  }
+
+  function showMark(m) {
+    E.hideInfo(); const isR = m.shape === 'rect', isL = m.pts.length > 1 && !isR;
+    const size = isR ? E.stat(fmt(areaOf(m.pts), 0) + ' m²', 'Superficie') : isL ? E.stat(fmt(m.pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - m.pts[i-1][0], q[1] - m.pts[i-1][1]) : 0, 0), 0) + ' m', 'Longitud') : '';
+    $('infoBody').innerHTML = `${E.nameIn(m.name)}<p class="sub">${E.CAT[m.cat].nom}${m.type && m.type !== m.name ? ' · ' + E.esc(m.type) : ''}</p>${size ? `<div class="stats">${size}</div>` : ''}${E.actions}`;
+    $('edit').textContent = 'Mover o cambiar'; $('info').style.display = 'block';
+    E.onName(v => { m.name = v; E.saveMarks(); E.buildMark(m); });
+    E.delBtn(() => E.delItem('m', m)); $('edit').onclick = () => { E.hideInfo(); E.editMark(m); };
   }
 
   function showPath(q) {
