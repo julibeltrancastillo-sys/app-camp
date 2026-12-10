@@ -63,7 +63,7 @@ export default function (E) {
     if (sig !== E.xSig) { E.xSig = sig; E.xList = L;
       E.xL.innerHTML = L.map((a, i) => `<button class="xb" data-i="${i}" aria-label="Quitar ${E.esc(a[1].name)}">${E.esc(a[1].name)}<i>×</i></button>`).join('');
       E.xL.querySelectorAll('.xb').forEach(b => b.onclick = () => { const a = E.xList[+b.dataset.i]; if (a) { E.delItem(a[0], a[1]); E.xSig = null; } }); }
-    E.xL.querySelectorAll('.xb').forEach((b, i) => { const c = E.xList[i][2]; E.v3x.set(c[0], E.heightAt(c[0], c[1]) + 1.5, c[1]); const d = E.camera.position.distanceTo(E.v3x); E.v3x.project(E.camera);
+    E.xL.querySelectorAll('.xb').forEach((b, i) => { const c = L[i] ? L[i][2] : E.xList[i][2]; E.v3x.set(c[0], E.heightAt(c[0], c[1]) + 1.5, c[1]); const d = E.camera.position.distanceTo(E.v3x); E.v3x.project(E.camera);
       if (E.v3x.z > 1 || d > 400) { b.style.display = 'none'; return; } b.style.display = ''; b.style.left = ((E.v3x.x + 1)/2*innerWidth) + 'px'; b.style.top = ((1 - E.v3x.y)/2*innerHeight) + 'px'; });
     requestAnimationFrame(xLoop); })();
     }],

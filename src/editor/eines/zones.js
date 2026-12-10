@@ -38,7 +38,7 @@ export default function (E) {
   E.TIPOS = {herbaceos:['cH', 'Herbáceos (huerto): hortalizas y cultivos de ciclo corto.', '#f2b233'], lenosos:['cL', 'Leñosos: frutales, olivos, almendros y viña.', '#e0623a'], ganaderia:['cG', 'Ganadería (próximamente): corral, gallinero, colmenas. Ya puedes marcar dónde están.', '#b07cd8']};
   E.cTipo = 'herbaceos';
   Object.values(E.TIPOS).forEach(([id,, col]) => { $(id).style.borderBottom = '4px solid ' + col; });   // el color de cada tipo se ve en su botón
-  E.setTipo = t => { E.cTipo = t; Object.entries(E.TIPOS).forEach(([k, [id]]) => E.setPressed(id, k === t)); $('cNote').textContent = E.TIPOS[t][1]; };
+  E.setTipo = t => { E.cTipo = t; Object.entries(E.TIPOS).forEach(([k, [id]]) => E.setPressed(id, k === t)); $('cNote').textContent = E.TIPOS[t][1]; if ($('cArb')) $('cArb').textContent = t === 'herbaceos' ? 'Planta individual' : 'Árbol individual'; };
   Object.entries(E.TIPOS).forEach(([k, [id]]) => $(id).onclick = () => E.setTipo(k));
   E.tipoNom = z => z.kind === 'agua' ? 'Agua' : ({herbaceos:'Herbáceos', lenosos:'Leñosos', ganaderia:'Ganadería'})[z.tipo] || 'Zona';
   E.zName = base => { let k = 1; while (E.zones.some(z => z.name === base + (k > 1 ? ' ' + k : ''))) k++; return base + (k > 1 ? ' ' + k : ''); };

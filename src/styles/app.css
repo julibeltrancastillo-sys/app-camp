@@ -341,3 +341,13 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 @media(max-width:560px){.ccards{grid-template-columns:1fr}}
 
 .murhelp{margin:6px 0 0;font-size:13px}.murhelp summary{cursor:pointer;font-weight:700}.murhelp svg{width:100%;height:auto;color:var(--ink);margin:6px 0}
+#kDone[hidden]{display:none!important}
+
+#tipMuros{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,12,8,.45);backdrop-filter:blur(4px)}
+#tipMuros[hidden]{display:none}
+#tipMuros .cbox{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#tipMuros h3{margin:0 0 6px;font-size:18px}#tipMuros .tmsub{margin:0 0 8px;font-size:13.5px;color:var(--mute)}
+.tmsteps{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.6}.tmno{display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 12px}
+.tmrow{display:flex;gap:8px}.tmrow .btn{flex:1}
+
+#ctrlDlg .cbox{position:relative}#ctrlDlg .pX2{position:absolute;top:12px;right:12px}#ctrlDlg h4{margin:4px 0 6px;font-size:14px}#ctrlDlg .cbtns{margin:0 0 10px;font-size:13px;line-height:1.5}

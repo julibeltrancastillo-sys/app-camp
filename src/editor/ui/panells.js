@@ -13,7 +13,7 @@ export default function (E) {
     <div class="cRow"><div class="seg" role="group" style="flex-wrap:wrap"><button class="btn" id="cH" aria-pressed="true">Herbáceos</button><button class="btn" id="cL" aria-pressed="false">Leñosos</button><button class="btn" id="cG" aria-pressed="false">Ganadería</button></div>
     <label class="chk"><input type="checkbox" id="cCub"> Invernadero o túnel</label></div>
     <p class="note" id="cNote"></p>
-    <div class="pick3"><button class="btn ghost" id="cDraw">Dibujarla</button><button class="btn ghost" id="cBancal">Todo un bancal</button><button class="btn ghost" id="cFinca">Toda la finca</button><button class="btn ghost" id="cArb">Árbol individual</button></div>
+    <div class="pick3"><button class="btn ghost" id="cDraw">Dibujarla</button><button class="btn ghost" id="cBancal">Todo un bancal</button><button class="btn ghost" id="cFinca">Toda la finca</button><button class="btn ghost" id="cArb">Planta individual</button></div>
     <p class="note lpHide">¿Árboles repartidos por toda la finca? Crea una zona de Leñosos con «Toda la finca» o «Todo un bancal». Después solo tendrás que marcar dónde está cada árbol.</p>
     </div>
   <div id="apanel" class="panel card"><h2>Agua</h2><p class="sub">Marca por dónde pasa y dónde se guarda el agua. El riego de cada cultivo se configurará más adelante, dentro de las zonas de cultivo.</p>

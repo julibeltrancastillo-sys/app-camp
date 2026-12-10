@@ -143,7 +143,7 @@ export default function (E) {
     const used = new Set(), next = [];
     rings.sort((a, b) => areaOf(b) - areaOf(a)).forEach(r => {
       let p = E.props.find(o => !used.has(o) && o.anchor && inPoly(o.anchor[0], o.anchor[1], r));
-      if (!p) p = {id:'t' + Math.random().toString(36).slice(2, 9), auto:true, autoName:true};
+      if (!p) p = {id:'t' + Math.random().toString(36).slice(2, 9), auto:true, autoName:true, talAll:!!E.walls.length};   // los bancales nuevos nacen con talud (se ve mejor); el muro de piedra se elige después
       used.add(p); p.ring = r; p.bb = E.bbox(r); p.anchor = E.interiorPt(r); p._m = E.meanIn(r);
       // v13: si el tros ha canviat molt de mida (un mur nou, un mur esborrat) o un «Llano» tapa massa desnivell, torna al valor automàtic
       const A = areaOf(r); if (!p.auto && ((p._a && (A > p._a*1.5 || A < p._a/1.5)))) p.auto = true; p._a = A;

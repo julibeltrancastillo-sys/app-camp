@@ -51,11 +51,14 @@ export default function (E) {
       <div class="cc"><b>Poner cosas</b><p><kbd>Clic</kbd> poner un punto o un elemento · <kbd>Doble clic</kbd> terminar la línea o el contorno</p><p class="tch">Móvil: toca para poner · toca dos veces para terminar</p></div>
       <div class="cc"><b>Cancelar y salir</b><p><kbd>Clic der.</kbd> o <kbd>Esc</kbd> cancelar lo que estás haciendo · <kbd>×</kbd> cierra la herramienta</p><p class="tch">Móvil: la × o toca fuera</p></div>
       <div class="cc"><b>Corregir</b><p><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd> deshacer · botón Deshacer / Rehacer abajo · arrastra los puntos naranjas para ajustar</p></div></div>`;
+  E.buttonsHTML = () => `<ul class="hkeys cbtns"><li><b>Terreno</b>: límite de la finca, bancales (cambios de nivel), caminos y modelado.</li><li><b>Zonas</b>: cultivos, árboles, lugares y agua.</li><li><b>Borrar</b>: toca un elemento para quitarlo.</li><li><b>Capas</b>: qué se ve, con filtros y lista de todo.</li><li><b>Vista</b>: mostrar u ocultar la información en pantalla.</li><li><b>Ajustes</b>: copias, exportar y empezar de cero.</li><li><b>Satélite / Juego</b>: foto real o dibujo de juego.</li><li><b>Editar / Guardar</b>: Guardar bloquea la edición para consultar sin tocar nada.</li></ul>`;
   E.renderHelp = () => { const n = E.REQ().filter(E.resolved).length, tot = E.REQ().length, pc = Math.round(100 * n / tot);
     $('helpBody').innerHTML = `<details class="hd" open><summary>Guía «Construye tu primera finca»</summary><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %${E.G.fin ? ' · terminada' : ''}</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
-        <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button></details>
-      <details class="hd"><summary>Controles</summary>${E.controlsHTML()}</details>
-      <details class="hd"><summary>Qué hace cada botón</summary><ul class="hkeys"><li><b>Terreno</b>: límite de la finca, bancales (cambios de nivel), caminos y modelado.</li><li><b>Zonas</b>: cultivos, árboles, lugares y agua.</li><li><b>Borrar</b>: toca un elemento para quitarlo.</li><li><b>Capas</b>: qué se ve, con filtros y lista de todo.</li><li><b>Vista</b>: mostrar u ocultar la información en pantalla.</li><li><b>Ajustes</b>: copias, exportar y empezar de cero.</li><li><b>Satélite / Juego</b>: foto real o dibujo de juego.</li><li><b>Editar / Guardar</b>: Guardar bloquea la edición para consultar sin tocar nada.</li></ul></details>`;
+        <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button>
+        <button class="btn ghost aj" id="hMuros" style="margin-top:6px">Cómo cambiar los muros de un bancal</button></details>
+      <details class="hd" open><summary>Controles</summary><p class="note" style="margin:4px 0 8px">Cómo se maneja el mapa y qué hace cada botón.</p><button class="btn pri aj" id="hCtrl">Ver los controles</button></details>`;
+    $('hCtrl').onclick = () => { E.closePops(); E.showControls(); };
+    $('hMuros').onclick = () => { E.closePops(); E.tipMuros(E.faces.length > 1 ? E.faces.slice(1) : null, true); };
     $('hGuide').onclick = () => { E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); };
     $('hTut').onclick = () => { E.G.off = false; E.G.min = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); }; };
   $('ajTut').onclick = () => { E.G.off = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); };
