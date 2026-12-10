@@ -53,7 +53,7 @@ export async function boot({FS, onboarding, dataUrl}) {
     setScene(S, H);
     $('load').style.opacity = 0;
     FS.setOrigin(S.centre_epsg25831[0], S.centre_epsg25831[1]);
-    onboarding.start(S, blob, built => { $('load').style.opacity = 1; msg(built ? 'Construyendo tu finca…' : 'Cargando la finca…'); setTimeout(() => { try { start(img, built); } catch (e) { msg('Algo ha fallado al construir la finca.'); console.error(e); } }, 30); });
+    onboarding.start(S, blob, built => { $('load').style.opacity = 1; msg(built ? 'Construyendo tu finca…' : 'Cargando la finca…'); setTimeout(() => { try { start(img, built); } catch (e) { msg('Algo ha fallado al construir la finca. (' + (e && e.message || e) + ')'); console.error(e); } }, 30); });
   } catch (e) { msg('No se han podido cargar los datos. Vuelve a intentarlo.'); console.error(e); }
 }
 
