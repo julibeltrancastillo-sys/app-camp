@@ -10,9 +10,9 @@ export default function (E) {
     [2160, () => {
   // ---- vista previa del rectángulo del edificio
   // ---- final de la guía: nombre de la finca
-  document.body.insertAdjacentHTML('beforeend', `<div id="nameDlg" hidden><div class="wl card"><h2>¡Tu finca está lista!</h2><p>Ponle un nombre. Podrás retocarla cuando quieras.</p>
+  document.body.insertAdjacentHTML('beforeend', `<div id="nameDlg" hidden><div class="wl card"><h2>¿Has terminado tu finca?</h2><p>Ponle un nombre. Podrás editarla más adelante, y seguiremos con la gestión de la finca.</p>
     <input id="nmIn" maxlength="40" placeholder="Por ejemplo, El Mas de Berenguer" aria-label="Nombre de la finca">
-    <div class="row" style="margin-top:10px"><button class="btn ghost" id="nmBack">Aún no</button><button class="btn pri" id="nmOk">Guardar</button></div></div></div>`);
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="nmBack">Aún no</button><button class="btn pri" id="nmOk">Sí, terminada</button></div></div></div>`);
   $('nmBack').onclick = () => { $('nameDlg').hidden = true; };
   E.finish = () => { const v = $('nmIn').value.trim(); if (!v) { $('nmIn').focus(); return; } store('finca3d.v13.nombre', v); $('nameDlg').hidden = true;
     E.G.fin = true; E.G.off = true; E.wasOff = true; E.saveG(); E.renderGuide(); E.look(2); E.celebrate(v); E.setPlay(true); };

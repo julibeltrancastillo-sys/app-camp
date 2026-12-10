@@ -48,7 +48,7 @@ export default function (E) {
     $('legend').querySelectorAll('[data-del]').forEach(b => b.onclick = ev => { ev.stopPropagation(); if (E.sess) return; const [k, id] = b.dataset.del.split(':');
       if (k === 't') { const t = E.faces.find(x => x.id === id); if (t) E.removeBancal(t); return; }
       const it = k === 'w' ? E.walls[+id] : k === 'm' ? E.marks.find(x => x.id === id) : k === 'z' ? E.zones.find(x => x.id === id) : k === 'p' ? E.paths.find(x => x.id === id) : E.beds.find(x => x.id === id); if (it) E.delItem(k, it); });
-    $('legend').querySelectorAll('.li').forEach(b => b.onclick = () => { if (E.sess) return; const [k, id] = b.dataset.k.split(':');
+    $('legend').querySelectorAll('.li').forEach(b => b.onclick = () => { if (E.sess) return; E.closePops(); const [k, id] = b.dataset.k.split(':');
       if (k === 't') { const t = E.faces.find(x => x.id === id); E.focusOn(centroid(t.ring), Math.sqrt(areaOf(t.ring))); E.showTerrace(t); }
       else if (k === 'p') { const q = E.paths.find(x => x.id === id); E.focusOn(centroid(q.pts), E.pathPlan(q).len/2); E.showPath(q); }
       else if (k === 'z') { const z = E.zones.find(x => x.id === id); E.focusOn(centroid(z.ring), Math.sqrt(areaOf(z.ring))); E.showZone(z); }

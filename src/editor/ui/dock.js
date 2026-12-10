@@ -23,9 +23,10 @@ export default function (E) {
     <div id="ajPop" class="card pop"><div class="ttl" style="margin:0 2px 8px">Ajustes</div>
       <button class="btn ghost aj" id="ajTut">Ver la guía otra vez</button><button class="btn ghost aj" id="ajCopy">Copiar mis datos (JSON)</button><button class="btn ghost aj" id="ajDown">Descargar mis datos (JSON)</button><button class="btn ghost aj" id="ajImp">Importar datos (JSON)</button><input type="file" id="ajFile" accept="application/json,.json" hidden><button class="btn ghost aj" id="ajReset">Volver a empezar</button>
       <p class="note">Idioma: español · Català (próximamente) · Unidades: m, m², ha</p></div>
+    <div id="helpPop" class="card pop"><div class="ttl" style="margin:0 2px 8px">Ayuda</div><div id="helpBody"></div></div>
     <nav id="dock" aria-label="Herramientas">
       <div class="dg"><button class="db" data-m="t" aria-pressed="false">${E.sv('terr')}<span>Terreno</span></button><button class="db" data-m="z" aria-pressed="false">${E.sv('zona')}<span>Zonas</span></button><button class="db" data-m="b" aria-pressed="false">${E.sv('borr')}<span>Borrar</span></button><button class="db sm hU" id="gUndo" disabled aria-label="Deshacer">↶<span>Deshacer</span></button><button class="db sm hU" id="gRedo" disabled aria-label="Rehacer">↷<span>Rehacer</span></button></div>
-      <div class="dg"><button class="db sm" data-p="capPop">${E.sv('cap')}<span>Capas</span></button><button class="db sm" data-p="viewPop">${E.sv('vis')}<span>Vista</span></button><button class="db sm" data-p="ajPop">${E.sv('aj')}<span>Ajustes</span></button><button class="db sm" id="dHelp">${E.sv('ay')}<span>Ayuda</span></button></div>
+      <div class="dg"><button class="db sm" data-p="capPop">${E.sv('cap')}<span>Capas</span></button><button class="db sm" data-p="viewPop">${E.sv('vis')}<span>Vista</span></button><button class="db sm" data-p="ajPop">${E.sv('aj')}<span>Ajustes</span></button><button class="db sm" data-p="helpPop" id="dHelp">${E.sv('ay')}<span>Ayuda</span></button></div>
     </nav>
     <aside id="guide" class="card"></aside>`);
   $('viewPop').append(...[...$('view').querySelector('.vbody').children]);
@@ -33,8 +34,18 @@ export default function (E) {
   E.dMode = null; E.delMode = false;
   E.closePops = () => { document.querySelectorAll('.pop').forEach(q => q.classList.remove('on')); document.querySelectorAll('.db[data-p]').forEach(q => q.setAttribute('aria-pressed', 'false')); };
   document.querySelectorAll('.db[data-m]').forEach(x => x.onclick = () => { if (E.sess) { if (!E.sess.light) return; E.closeLight(); } E.setDock(x.dataset.m); });
-  document.querySelectorAll('.db[data-p]').forEach(x => x.onclick = () => { const p = $(x.dataset.p), on = !p.classList.contains('on'); E.closePops(); if (E.dMode) E.setDock(E.dMode); p.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
-  $('dHelp').onclick = () => { if (E.G.off) { E.G.off = false; E.saveG(); E.renderGuide(); E.showHint('La guía vuelve a estar a la izquierda. Ciérrala cuando quieras.', 5000); return; } E.showHint(E.sess ? E.sess.hint : E.HINT_VIEW, 12000); };
+  document.querySelectorAll('.db[data-p]').forEach(x => x.onclick = () => { const p = $(x.dataset.p), on = !p.classList.contains('on'); E.closePops(); if (E.dMode) E.setDock(E.dMode); p.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); if (on && p.id === 'helpPop') E.renderHelp(); });
+  // cada desplegable tiene su ×, y se cierra al tocar fuera
+  document.querySelectorAll('.pop').forEach(p => p.insertAdjacentHTML('afterbegin', '<button class="pX" aria-label="Cerrar" title="Cerrar">×</button>'));
+  document.querySelectorAll('.pop .pX').forEach(b => b.onclick = () => E.closePops());
+  document.addEventListener('pointerdown', e => { if (!document.querySelector('.pop.on')) return; if (e.target.closest('.pop, .db[data-p], #toast')) return; E.closePops(); }, true);
+  E.renderHelp = () => { const n = E.STEPS.filter(s => s.done()).length, tot = E.STEPS.length, pc = Math.round(100 * n / tot);
+    $('helpBody').innerHTML = `<div class="hsec">Guías</div><div class="hrow"><div><b>Construye tu primera finca</b><span>${n} de ${tot} · ${pc} %${E.G.fin ? ' · terminada' : ''}</span><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
+      <div class="hsec">Controles (ordenador)</div><ul class="hkeys"><li><kbd>Clic izq.</kbd> poner puntos y elegir</li><li><kbd>Clic der.</kbd> o <kbd>Esc</kbd> cancelar o salir de la herramienta</li><li><kbd>Clic der.</kbd> o <kbd>Shift</kbd>+arrastrar: girar e inclinar</li><li><kbd>Rueda</kbd> acercar y alejar</li><li><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> deshacer</li></ul>
+      <div class="hsec">Controles (móvil y tableta)</div><ul class="hkeys"><li>Toca para poner puntos y elegir</li><li>Un dedo: moverte · Dos dedos: girar, inclinar y acercar</li><li>Toca la herramienta otra vez, la × o fuera para salir</li></ul>
+      <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button>`;
+    $('hGuide').onclick = () => { E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); };
+    $('hTut').onclick = () => { E.G.off = false; E.G.min = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); }; };
   $('ajTut').onclick = () => { E.G.off = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); };
   $('ajReset').onclick = () => { E.closePops(); $('rst').hidden = false; };
   // exportació: el document del model (src/model/export.ts), amb dates i història
@@ -58,7 +69,7 @@ export default function (E) {
     document.querySelectorAll('.db[data-m]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === E.dMode)));
     $('tray').hidden = !E.dMode; if (!E.dMode) return;
     if (E.dMode === 'b') { $('trayT').textContent = 'Borrar · toca lo que quieras quitar'; $('tl').innerHTML = '<p class="note" style="max-width:340px;margin:2px 4px">Toca una línea de bancal, un camino, una zona, un árbol o un lugar y se borra. Si te equivocas, «Deshacer». El límite y los bancales no se borran.</p>'; $('keys').innerHTML = '<span><kbd>Esc</kbd> salir de borrar</span>'; return; }
-    const [t, list] = E.TOOLS[E.dMode], cur = E.curStep();
+    const [t, list] = E.TOOLS[E.dMode], cur = E.G.off ? null : E.curStep();
     $('trayT').textContent = t;
     $('tl').innerHTML = list.map(([k, n, st]) => `<button class="tile${cur && cur.n === st ? ' hl' : ''}" data-st="${st}">${E.sv(k, 1.8)}<span>${n}</span></button>`).join('');
     $('keys').innerHTML = E.dMode === 't' ? '<span><kbd>Clic</kbd> poner punto</span><span><kbd>Doble clic</kbd> terminar</span><span><kbd>Esc</kbd> cancelar</span>' : '<span><kbd>Clic</kbd> colocar</span><span><kbd>Esc</kbd> cancelar</span>';

@@ -12,15 +12,13 @@ export default function (E) {
   E.STEPS = [
     {n:1, sec:'Terreno', t:'Marca todo tu terreno', m:'t', st:1, done:() => E.G.ok.includes(1) || FS.has(KEY_L), ok:'Ya está bien así',
       why:'Solo existe lo que queda dentro de la línea naranja. Cógelo todo: aparcamiento, acceso…', how:['Terreno › Límite', 'Arrastra los puntos naranjas', 'Guardar']},
-    {n:2, sec:'Terreno', t:'Bancales', m:'t', st:2, done:() => E.walls.some(w => !w.open),
+    {n:2, sec:'Terreno', t:'Bancales', m:'t', st:2, done:() => E.walls.some(w => !w.open) || E.G.ok.includes(2), ok:'No tengo bancales',
       why:'Dibuja dónde cambia el nivel: lo que queda entre líneas es un bancal. Las alturas se ponen solas.', how:['Terreno › Bancales', 'Clic donde empieza el cambio de nivel y clics siguiendo la curva', 'Termina en el límite o en otra línea']},
     {n:3, sec:'Terreno', t:'Caminos', m:'t', st:3, done:() => E.paths.length > 0,
       why:'Por dónde pasas a pie o con el coche. Puedes hacer varios seguidos.', how:['Terreno › Camino', 'Elige sendero, coche o escaleras', 'Clic al inicio y al final']},
     {n:5, sec:'Zonas', t:'Zonas de cultivo', m:'z', st:5, done:() => E.zones.some(z => z.kind !== 'agua'),
-      why:'Todas las zonas que quieras planificar y llevar al día: cada huerto, los frutales, los olivos, la viña…', how:['Zonas › Zona de cultivo', 'Elige el tipo', 'Dibújala, o coge un bancal o toda la finca'],
+      why:'Todas las zonas que quieras planificar y llevar al día: cada huerto, los frutales, los olivos, la viña…', how:['Zonas › Zona de cultivo', 'Elige el tipo', 'Dibújala, o coge un bancal o toda la finca. Los árboles importantes: «Árbol individual»'],
       more:'¿Árboles repartidos por toda la finca? Zona de Leñosos con «Toda la finca». El riego y los semilleros se configurarán más adelante, dentro de cada zona. Ganadería: próximamente.'},
-    {n:6, sec:'Zonas', t:'Árboles importantes', m:'z', st:5, done:() => E.marks.some(m => m.cat === 'arbol'),
-      why:'Los que merecen ficha propia: la higuera vieja, el nogal de la entrada.', how:['Zonas › Zona de cultivo › Árbol individual', 'Elige la especie', 'Toca dónde está']},
     {n:7, sec:'Zonas', t:'Lugares', m:'z', st:7, done:() => E.marks.some(m => m.cat === 'lugar'),
       why:'La casa, la caseta, el aparcamiento, la bomba de agua, el compost…', how:['Zonas › Lugar', 'Escribe qué es', 'Toca dónde está']},
     {n:8, sec:'Zonas', t:'Agua', m:'z', st:8, done:() => E.marks.some(m => m.cat === 'agua') || E.zones.some(z => z.kind === 'agua'),
@@ -52,17 +50,17 @@ export default function (E) {
     const el = $('guide'); document.body.classList.toggle('guideoff', E.G.off);
     if (E.G.off) { const nm = load('finca3d.v13.nombre', ''); el.innerHTML = nm ? `<div class="fName">${E.esc(nm)}</div>` : ''; return; }
     const cur = E.curStep(), nd = E.STEPS.filter(s => s.done()).length; if (E.openStep == null && cur) E.openStep = cur.n;
-    const isMin = E.G.min ?? matchMedia('(max-width:760px)').matches; el.classList.toggle('min', isMin);
+    const isMin = E.G.min ?? true; el.classList.toggle('min', isMin);
     let h = `<button class="ghd" id="gHd" aria-expanded="${!isMin}"><b>Construye tu primera finca</b><span>${nd} de ${E.STEPS.length}</span><i class="gmin">${isMin ? '▾' : '▴'}</i></button><button class="gX" id="gX" aria-label="Cerrar la guía" title="Cerrar la guía">×</button><div class="gbar"><i style="width:${nd/E.STEPS.length*100}%"></i></div>${isMin ? '' : '<p class="gtip">Usa la foto satélite como guía: lo que queda es el dibujo. Aproximado es suficiente.</p>'}`
-      + (isMin && cur ? `<div class="gnow"><span>Ahora: <b>${E.STEPS.indexOf(cur) + 1}. ${cur.t}</b></span><button class="btn pri sm gg" data-n="${cur.n}">Enséñame</button></div>` : '') + `<div class="gl">`;
+      + (isMin && cur ? `<div class="gnow"><span>Ahora: <b>${E.STEPS.indexOf(cur) + 1}. ${cur.t}</b><small>${cur.why}</small></span><button class="btn pri sm gg" data-n="${cur.n}">Enséñame</button></div>` : '') + `<div class="gl">`;
     let sec = '';
     E.STEPS.forEach((s, ix) => { if (s.sec !== sec) { sec = s.sec; h += `<div class="gsec">${s.n === 1 ? '1 · Terreno' : '2 · Zonas'}</div>`; }
       const d = s.done(), sk = !d && E.G.skip.includes(s.n), now = cur && cur.n === s.n, op = E.openStep === s.n;
-      h += `<div class="gm${d ? ' done' : ''}${now ? ' now' : ''}${op ? ' open' : ''}"><button class="gh" data-n="${s.n}" aria-expanded="${op}"><span class="st"></span><b>${ix + 1}. ${s.t}</b><small>${d ? 'Hecho' : sk ? 'Saltado' : now ? 'Ahora' : s.opt ? 'Opcional' : ''}</small></button>
+      h += `<div class="gm${d ? ' done' : ''}${now ? ' now' : ''}${op ? ' open' : ''}"><button class="gh" data-n="${s.n}" aria-expanded="${op}"><span class="st"></span><b>${ix + 1}. ${s.t}</b><small>${d ? 'Hecho' : sk ? 'Pendiente' : now ? 'Ahora' : s.opt ? 'Opcional' : ''}</small></button>
         <div class="gb"><p class="why">${s.why}</p><p class="how">${s.how.join(' <span>›</span> ')}</p>${s.more ? `<details class="more2"><summary>Más info</summary><p class="ex">${s.more}</p></details>` : ''}
-        <div class="row"><button class="btn pri gg" data-n="${s.n}">${d ? 'Hacer otro' : 'Enséñame'}</button>${!d ? `<button class="btn ghost gs" data-n="${s.n}">${s.ok || (sk ? 'Recuperar' : 'Saltar')}</button>` : ''}</div></div></div>`; });
-    const allDone = E.STEPS.every(s => s.done() || E.G.skip.includes(s.n));
-    setTimeout(() => { const x = $('gX'); if (x) x.onclick = () => { E.G.off = true; E.saveG(); E.renderGuide(); E.showHint('Guía cerrada. La vuelves a abrir con «Ayuda».', 4000); }; }, 0);
+        <div class="row"><button class="btn pri gg" data-n="${s.n}">${d ? 'Hacer otro' : 'Enséñame'}</button>${!d ? `<button class="btn ghost gs" data-n="${s.n}">${s.ok || (sk ? 'Volver a este paso' : 'Saltar')}</button>` : ''}</div></div></div>`; });
+    const allDone = E.STEPS.every(s => s.done());
+    setTimeout(() => { const x = $('gX'); if (x) x.onclick = () => { E.G.off = true; E.coach = null; E.renderCoach(); E.saveG(); E.renderGuide(); E.showHint('Guía cerrada. La vuelves a abrir con «Ayuda».', 4000); }; }, 0);
     h += `</div>${allDone && !E.G.fin ? '<div class="gfin"><b>¿Has acabado con tu finca?</b><span>Podrás retocarla más adelante.</span><button class="btn pri" id="gFin">Sí, he terminado</button></div>' : ''}${E.G.fin ? '<span id="gOff" hidden></span>' : '<button class="skipT" id="gOff">Omitir tutorial <span>(no recomendado si es tu primera vez)</span></button>'}`;
     el.innerHTML = h;
     $('gHd').onclick = () => { E.G.min = !isMin; E.saveG(); E.renderGuide(); };
@@ -73,7 +71,7 @@ export default function (E) {
       E.saveG(); E.openStep = null; E.renderGuide(); });
     if ($('gFin')) $('gFin').onclick = () => E.openNameDlg();
     $('gOff').onclick = () => { E.G.off = true; E.saveG(); E.renderGuide(); };
-    if (E.dMode && E.dMode !== 'b') { const c = E.curStep(); $('tl').querySelectorAll('.tile').forEach(t => t.classList.toggle('hl', !!c && +t.dataset.st === c.n)); }
+    if (E.dMode && E.dMode !== 'b') { const c = E.G.off ? null : E.curStep(); $('tl').querySelectorAll('.tile').forEach(t => t.classList.toggle('hl', !!c && +t.dataset.st === c.n)); }
     if (E.V12) E.checkFin();
     if (E.V13) E.placeLegend();
   }
@@ -82,7 +80,7 @@ export default function (E) {
 
   function renderCoach() {
     document.querySelectorAll('.coach').forEach(e => e.classList.remove('coach'));
-    if (!E.coach || E.sess) { E.bub.classList.remove('on'); return; }
+    if (!E.coach || E.sess || E.G.off) { E.bub.classList.remove('on'); return; }
     let el, txt;
     if (E.dMode !== E.coach.m) { el = document.querySelector(`.db[data-m="${E.coach.m}"]`); txt = `Toca «${E.coach.m === 't' ? 'Terreno' : 'Zonas'}»`; }
     else { el = $('tl').querySelector(`.tile[data-st="${E.coach.st}"]`); txt = el ? `Ahora «${el.querySelector('span').textContent}»` : ''; }

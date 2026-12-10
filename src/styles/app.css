@@ -267,3 +267,14 @@ body.lighttool #tl .tile{min-height:0;padding:8px 6px}body.lighttool #tl .tile s
 body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl .tile{flex-direction:row;width:auto;min-height:40px;padding:6px 12px;gap:6px;font-size:13px}body.lighttool #tl .tile svg{width:20px;height:20px}
 #tray .panel .note{font-size:12.5px}
 @media(max-width:760px){#tray .pick2{grid-template-columns:repeat(3,1fr)}}
+
+/* ---- tanda 1 d'usabilitat (10/12/2026) */
+.pop .ttl{padding-right:36px}
+.pop .pX{top:8px;right:8px;width:30px;height:30px;font-size:19px}
+.gnow small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.35}
+#modeT .btn#modeFin{border-left:1px solid var(--line);border-radius:10px;color:var(--pri);font-weight:700}
+.hsec{font-size:13px;font-weight:700;color:var(--mute);margin:10px 2px 4px}.hsec:first-of-type{margin-top:2px}
+.hrow{display:flex;align-items:center;gap:10px;padding:6px 2px}.hrow>div{flex:1}.hrow b{display:block;font-size:14.5px}.hrow span{font-size:13px;color:var(--mute)}
+.hbar{height:6px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--pri)}
+.hkeys{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.6}.hkeys kbd{background:#f1ece0;border-radius:5px;padding:1px 6px;font-size:12px}
+@media(max-width:760px){#modeT{right:10px;top:62px}}
