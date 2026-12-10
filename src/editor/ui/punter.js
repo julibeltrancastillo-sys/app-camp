@@ -96,7 +96,9 @@ export default function (E) {
       if (h && e.pointerType === 'touch' && E.armed !== h[1]) { E.delHover(h, e); E.armed = h[1]; return; } E.armed = null;
       if (h) E.delItem(h[0], h[1]); else E.showHint('Aquí no hay nada que borrar. El límite y los bancales no se borran: para quitar un bancal, borra su línea.', 5000); }
   }, true);
-  E.canvas.addEventListener('dblclick', () => { if (E.mode === 'mline' && E.sess && E.kLine && E.kLine.length > 1) { const m = E.addMark(E.kLine, E.kType === 'Río' ? {w:+$('kW').value} : null); E.kLine = []; E.previewLine(null); E.showHint(`«${m.name}» hecho. Puedes dibujar otro.`, 4000); } });
+  E.finishLine = () => { if (E.mode === 'mline' && E.sess && E.kLine && E.kLine.length > 1) { const m = E.addMark(E.kLine, E.kType === 'Río' ? {w:+$('kW').value} : null); E.kLine = []; E.previewLine(null); E.showHint(`«${m.name}» hecha. Puedes dibujar otra.`, 4000); } else E.showHint('Pon al menos dos puntos.', 3000); };
+  E.canvas.addEventListener('dblclick', () => { if (E.mode === 'mline' && E.sess && E.kLine && E.kLine.length > 1) E.finishLine(); });
+  $('kDone').onclick = () => E.finishLine();
     }],
   ];
 }

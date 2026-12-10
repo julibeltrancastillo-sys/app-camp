@@ -22,7 +22,7 @@ export default function (E) {
   <div id="kpanel" class="panel card"><h2 id="kTitle">Nuevo lugar</h2><p class="sub" id="kSub"></p>
     <div class="combo"><input id="kQ" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="kSug" aria-label="¿Qué quieres marcar?"><ul id="kSug" role="listbox" hidden></ul></div>
     <div id="kWr" hidden><div class="lbl">Ancho del río: <b id="kWv">3</b> m</div><input type="range" id="kW" min="1" max="15" step="0.5" value="3"></div>
-    <p class="note" id="kNote"></p></div>`;
+    <p class="note" id="kNote"></p><button class="btn pri" id="kDone" hidden style="width:100%;margin-top:8px">Terminar esta línea</button></div>`;
   document.body.insertAdjacentHTML('beforeend', E.panelHTML);
   document.body.insertAdjacentHTML('beforeend', `<div id="mkpanel" class="panel card"><h2 id="mkTitle"></h2><p class="sub" id="mkSub"></p>
     <div id="mkWr" hidden><div class="lbl">Ancho del río: <b id="mkWv">3</b> m</div><input type="range" id="mkW" min="1" max="15" step="0.5" value="3"></div>

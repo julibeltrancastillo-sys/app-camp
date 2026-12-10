@@ -65,7 +65,13 @@ export default function (E) {
     let murs = '';
     if (!nat) { ctl += `<button class="btn ghost sm" id="kFit" style="width:100%;margin-top:8px">Ajustar al terreno</button>`;
       murs = `<div class="murs"><div class="lbl">Muros del bancal</div><div class="seg" role="group"><button class="btn sm" id="kMur" aria-pressed="${!t.talAll && !(t.tal && t.tal.length)}">Todos con muro</button><button class="btn sm" id="kTal" aria-pressed="${!!t.talAll}">Todos en talud</button></div><p class="note">O toca un muro en el mapa para cambiar solo ese borde.</p></div>`; }
-    const wallHelp = `<p class="note">Un muro separa dos bancales a distinta altura. Aquí eliges si el borde es de piedra o un talud de tierra. También puedes tocar un muro en el mapa para cambiar solo ese borde.</p>`;
+    const wallHelp = `<details class="murhelp"><summary>¿Muro o talud?</summary><svg viewBox="0 0 300 110" role="img" aria-label="Dibujo de un muro de piedra y de un talud de tierra entre dos niveles">
+        <g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M5 40 H70 V95 H145 M155 40 H215 L285 95"/></g>
+        <path d="M70 40 V95 H5 V40Z" fill="#9a8f7d" opacity=".0"/><rect x="62" y="40" width="8" height="55" fill="#a39a88"/>
+        <path d="M215 40 L285 95 H215Z" fill="#b7a07a" opacity=".6"/>
+        <text x="8" y="30" font-size="11" fill="currentColor">nivel alto</text><text x="80" y="90" font-size="11" fill="currentColor">nivel bajo</text>
+        <text x="30" y="108" font-size="11" fill="currentColor">Muro de piedra</text><text x="205" y="108" font-size="11" fill="currentColor">Talud de tierra</text></svg>
+      <p class="note">Un muro (vertical, de piedra seca) o un talud (pendiente de tierra) separa dos bancales a distinta altura. Aquí eliges el tipo de borde. También puedes tocar un muro en el mapa para cambiar solo ese borde.</p></details>`;
     $('bedEd').innerHTML = `<div class="edh" id="edH"><b>Editar «${E.esc(t.name)}»</b><button class="pX2" id="edX" aria-label="Cerrar" title="Cerrar">×</button></div>
       <div class="lbl">Cómo es el suelo</div>
       <div class="seg" role="group" aria-label="Cómo es el suelo"><button class="btn" id="mPla" aria-pressed="${t.mode === 'pla'}">Llano</button><button class="btn" id="mIncl" aria-pressed="${incl}">Inclinado</button><button class="btn" id="mNat" aria-pressed="${nat}">Natural</button></div>

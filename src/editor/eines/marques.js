@@ -106,7 +106,7 @@ export default function (E) {
     $('kQ').value = E.kType; $('kQ').placeholder = cat === 'arbol' ? 'Especie (olivo, higuera…)' : '¿Qué quieres marcar?';
     $('kQ').parentElement.style.display = cat === 'agua' && type ? 'none' : '';
     $('kNote').textContent = E.kType ? (line ? 'Clic en el mapa para ir poniendo puntos · Doble clic para terminar y empezar otra.' : 'Toca en el mapa dónde está. Puedes poner varios seguidos.') : 'Escribe o elige de la lista y después toca en el mapa.';
-    $('kWr').hidden = type !== 'Río';
+    $('kWr').hidden = type !== 'Río'; $('kDone').hidden = !line;
     E.startSession(line ? 'mline' : 'mark', 'kpanel', null, {light:true, snap:() => JSON.stringify(E.kLine), restore:x => { E.kLine = JSON.parse(x); E.previewLine(E.kLine); }, hint:line ? 'Clic para poner puntos · Doble clic para terminar' : 'Toca en el mapa dónde está',
       cancel:() => { if (E.kLine && E.kLine.length) { E.kLine = []; E.previewLine(null); E.showHint('Línea descartada.', 2000); return; } E.previewLine(null); E.endSession(); },
       save:() => { if (E.kLine && E.kLine.length > 1) E.addMark(E.kLine, E.kType === 'Río' ? {w:+$('kW').value} : null); E.previewLine(null); E.endSession(); }});
