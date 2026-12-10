@@ -28,7 +28,7 @@ export default function (E) {
   E.ARBOLES = ['Olivo', 'Almendro', 'Higuera', 'Nogal', 'Cerezo', 'Melocotonero', 'Albaricoquero', 'Ciruelo', 'Manzano', 'Peral', 'Membrillero', 'Granado', 'Caqui', 'Algarrobo', 'Avellano', 'Limonero', 'Naranjo', 'Kiwi', 'Vid (parra)', 'Pino', 'Encina', 'Chopo'];
   E.mkMat = c => new THREE.MeshStandardMaterial({color:c, roughness:.85});
   E.trunkM = E.mkMat(0x6d5236); E.leafM = E.mkMat(0x4d7a33); E.pinM = E.mkMat(0xfffaf0); E.waterM = new THREE.MeshStandardMaterial({color:0x3d86c6, roughness:.3, metalness:.1});
-  E.marks.forEach(E.buildMark);
+  E.marks.forEach(m => { if (m.shape !== 'rect') E.buildMark(m); });   // los edificios se dibujan más tarde (paso 1956), cuando ya existen sus estilos
   E.applyHidM = () => { Object.entries(E.mG).forEach(([l, g]) => g.visible = !E.HID[l]); };
   E.applyHidM();
     }],
@@ -48,7 +48,10 @@ export default function (E) {
   $('aPis').onclick = () => E.aZone('piscina');
   $('aOtr').onclick = () => { E.sess = null; E.openMark('agua', ''); $('kQ').parentElement.style.display = ''; $('kQ').placeholder = 'Fuente, aljibe, abrevadero…'; };
   $('aBal').onclick = () => E.aZone('balsa');
-  E.openAgua = () => { E.QD.make = null; E.QD.pts = []; E.startSession('apick', 'apanel', null, {light:true, hint:'Elige qué quieres marcar', snap:() => '', restore:() => {}, cancel:E.qdCancel, save:() => E.endSession()}); $('aNote').textContent = ''; ['aPis', 'aBal'].forEach(i => E.setPressed(i, false)); };
+  // Agua: el botón elegido queda marcado (como en Zona de cultivo)
+  E.AGUA_BTNS = ['aAce', 'aDep', 'aRio', 'aPis', 'aBal', 'aOtr'];
+  E.AGUA_BTNS.forEach(id => $(id).addEventListener('click', () => E.AGUA_BTNS.forEach(i => E.setPressed(i, i === id))));
+  E.openAgua = () => { E.QD.make = null; E.QD.pts = []; E.startSession('apick', 'apanel', null, {light:true, hint:'Elige qué quieres marcar', snap:() => '', restore:() => {}, cancel:E.qdCancel, save:() => E.endSession()}); $('aNote').textContent = ''; E.AGUA_BTNS.forEach(i => E.setPressed(i, false)); };
     }],
     [1956, () => {
   // marcas ya existentes que ahora se dibujan distinto
@@ -60,26 +63,26 @@ export default function (E) {
 
   function buildMark(m) {
     E.dropMark(m); const g = new THREE.Group(), [x, z] = m.pts[0], y = E.heightAt(x, z);
-    if (m.shape === 'rect') { g.add(E.buildHouse(m)); const c = centroid(m.pts); E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [c[0], E.heightAt(c[0], c[1]) + 4.2, c[1]], 'z'); }
-    else if (m.type === 'Río' && m.pts.length > 1) { g.add(E.ribbon(m.pts, m.w || 3.2)); const c = m.pts[Math.floor(m.pts.length/2)]; E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [c[0], E.heightAt(c[0], c[1]) + 1.6, c[1]], 'z'); }
+    if (m.shape === 'rect') { g.add(E.buildHouse(m)); E.setLabel(E.CATL[m.cat] + m.id, m.name, () => { const c = centroid(m.pts); return [c[0], E.heightAt(c[0], c[1]) + 4.2, c[1]]; }, 'z'); }   // la etiqueta sigue al edificio
+    else if (m.type === 'Río' && m.pts.length > 1) { g.add(E.ribbon(m.pts, m.w || 3.2)); E.setLabel(E.CATL[m.cat] + m.id, m.name, () => { const c = m.pts[Math.floor(m.pts.length/2)]; return [c[0], E.heightAt(c[0], c[1]) + 1.6, c[1]]; }, 'z'); }
     else if (m.pts.length > 1) {   // línea (acequia)
       const P = E.drape(m.pts, .5, false).map(([a, b]) => new THREE.Vector3(a, E.heightAt(a, b) + .15, b));
       if (P.length > 1) { const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), Math.max(8, P.length*2), .28, 6), E.waterM); g.add(tube); }
-      const c = m.pts[Math.floor(m.pts.length/2)]; E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [c[0], E.heightAt(c[0], c[1]) + 1.6, c[1]], 'z');
+      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => { const c = m.pts[Math.floor(m.pts.length/2)]; return [c[0], E.heightAt(c[0], c[1]) + 1.6, c[1]]; }, 'z');
     } else if (m.cat === 'arbol') {
       const t = new THREE.Mesh(new THREE.CylinderGeometry(.25, .35, 2.2, 6), E.trunkM); t.position.set(x, y + 1.1, z); t.castShadow = true; g.add(t);
       const c = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 0), E.leafM); c.position.set(x, y + 3.2, z); c.scale.set(1, .85, 1); c.castShadow = true; g.add(c);
-      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [x, y + 5.6, z], 'z');
+      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [m.pts[0][0], E.heightAt(m.pts[0][0], m.pts[0][1]) + 5.6, m.pts[0][1]], 'z');
       const circ = [...Array(40)].map((_, i) => [x + 2.6*Math.cos(i/40*6.2832), z + 2.6*Math.sin(i/40*6.2832)]); circ.push(circ[0]);
       const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(circ.map(([a, b]) => new THREE.Vector3(a, E.heightAt(a, b) + .25, b))), new THREE.LineDashedMaterial({color:0x7cd23a, dashSize:.7, gapSize:.45}));
       cl.computeLineDistances(); g.add(cl);
     } else if (m.type === 'Depósito') {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.8, 16), E.waterM); d.position.set(x, y + .9, z); d.castShadow = true; g.add(d);
-      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [x, y + 2.8, z], 'z');
+      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [m.pts[0][0], E.heightAt(m.pts[0][0], m.pts[0][1]) + 2.8, m.pts[0][1]], 'z');
     } else {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.8, 6), E.pinM); pole.position.set(x, y + .9, z); g.add(pole);
       const head = new THREE.Mesh(new THREE.SphereGeometry(.42, 14, 10), E.mkMat(new THREE.Color(E.CAT[m.cat].col))); head.position.set(x, y + 2, z); head.castShadow = true; g.add(head);
-      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [x, y + 3, z], 'z');
+      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [m.pts[0][0], E.heightAt(m.pts[0][0], m.pts[0][1]) + 3, m.pts[0][1]], 'z');
     }
     g.userData.mark = m.id; g.traverse(o => o.userData.mark = m.id); E.mObjs.set(m.id, g); E.mG[E.CATL[m.cat]].add(g);
   }
@@ -119,7 +122,9 @@ export default function (E) {
   function previewLine(P) { if (E.rPrev) { E.scene.remove(E.rPrev); E.disposeObj(E.rPrev); E.rPrev = null; }
     if (E.lineObj) { E.scene.remove(E.lineObj); E.disposeObj(E.lineObj); E.lineObj = null; }
     if (E.mode === 'mline' && E.kType === 'Río' && P && P.length > 1) { E.rPrev = E.ribbon(P, +$('kW').value); E.scene.add(E.rPrev); return; }   // el riu, amb el seu ample real
+    if (E.setDots) E.setDots(P && P.length ? P : null, 0x2f8de4);
     if (!P || P.length < 2) return;
+    if (E.mode === 'mline') { E.rPrev = E.ribbon(P, 1, new THREE.MeshBasicMaterial({color:0x2f8de4, transparent:true, opacity:.85, depthTest:false})); E.rPrev.renderOrder = 13; E.scene.add(E.rPrev); return; }   // la acequia se ve mientras la dibujas
     E.lineObj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(E.drape(P.length > 1 ? P : [P[0], P[0]], .5, false).map(([a, b]) => new THREE.Vector3(a, E.heightAt(a, b) + .3, b))), new THREE.LineBasicMaterial({color:0x3d86c6, depthTest:false})); E.lineObj.renderOrder = 12; E.scene.add(E.lineObj); }
 
   // ---- tocar un edificio, árbol o lugar: moverlo, girarlo o cambiar su tamaño (como en un juego)

@@ -21,7 +21,15 @@ export default function (E) {
     if (c === 'L' || c === 'W') { const m = E.marks.find(o => o.id === rest); return !!m && m.shape === 'rect'; }
     return false; };
     }],
+    [2066, () => {
+  // tocar el nombre de un elemento abre su ficha (antes los nombres eran difíciles de tocar)
+  document.body.addEventListener('click', e => { const lab = e.target.closest && e.target.closest('.lab'); if (!lab || E.sess || E.delMode || document.body.classList.contains('playmode')) return;
+    const id = lab.dataset.lid || '', c = id[0], rest = id.slice(1);
+    if (c === 'z') { const z = E.zones.find(o => o.id === rest); if (z) E.showZone(z); }
+    else if (c === 'A' || c === 'L' || c === 'W') { const m = E.marks.find(o => o.id === rest); if (m) E.showMark(m); }
+    else if (c === 'p') { const q = E.paths.find(o => o.id === rest); if (q) E.showPath(q); } });
+    }],
   ];
 
-  function setLabel(id, text, posFn, cls='') { let l = E.labels.get(id); if (!l) { const el = document.createElement('div'); el.className = 'lab ' + cls; document.body.appendChild(el); l = {el}; E.labels.set(id, l); } l.el.textContent = text; l.pos = posFn; }
+  function setLabel(id, text, posFn, cls='') { let l = E.labels.get(id); if (!l) { const el = document.createElement('div'); el.className = 'lab ' + cls; el.dataset.lid = id; document.body.appendChild(el); l = {el}; E.labels.set(id, l); } l.el.textContent = text; l.pos = posFn; }
 }

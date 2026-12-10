@@ -10,6 +10,7 @@ export default function (E) {
   // ---- bucle
   E.resize = () => { const w = innerWidth, h = innerHeight; E.renderer.setSize(w, h, false); E.camera.aspect = w/h; E.camera.updateProjectionMatrix(); };
   addEventListener('resize', E.resize);
+  new ResizeObserver(() => E.resize()).observe(document.documentElement);   // también cuando cambia el marco (p. ej. al cerrar un panel de la página que lo contiene)
   E.resize();
   E.v3 = new THREE.Vector3(); E.needle = $('needle');
   E.renderer.setAnimationLoop(now => {
@@ -19,9 +20,16 @@ export default function (E) {
     E.needle.style.transform = `rotate(${az*180/Math.PI}deg)`;
     E.updateHandles();
     E.renderer.render(E.scene, E.camera);
+    // etiquetas: se colocan por prioridad y las que taparían a otra se esconden (la que tocas o señalas siempre se ve)
+    const placed = [], vis = [];
     E.labels.forEach((l, id) => { if (E.sess || E.HID[id[0]] || (typeof E.lblOk === 'function' && !E.lblOk(id))) { l.el.style.display = 'none'; return; } const [x, y, z] = l.pos(); E.v3.set(x, y, z); const d = E.camera.position.distanceTo(E.v3); E.v3.project(E.camera);
       if (E.v3.z > 1 || d > 320) { l.el.style.display = 'none'; return; }
-      l.el.style.display = 'block'; l.el.style.left = ((E.v3.x + 1)/2*innerWidth) + 'px'; l.el.style.top = ((1 - E.v3.y)/2*innerHeight) + 'px'; });
+      vis.push({l, id, sx:(E.v3.x + 1)/2*innerWidth, sy:(1 - E.v3.y)/2*innerHeight, pr:id === E.hoverKey ? 9 : id[0] === 'z' ? 3 : id[0] === 'L' || id[0] === 'W' ? 3 : id[0] === 'A' ? 2 : 1}); });
+    vis.sort((a, b) => b.pr - a.pr).forEach(v => { const el = v.l.el; if (v.l.w == null || v.l.txt !== el.textContent) { el.style.display = 'block'; v.l.w = el.offsetWidth || 80; v.l.h = el.offsetHeight || 24; v.l.txt = el.textContent; }
+      const r = [v.sx - v.l.w/2 - 3, v.sy - v.l.h*1.4 - 3, v.sx + v.l.w/2 + 3, v.sy + 3];
+      const hit = v.pr < 9 && placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+      if (hit) { el.style.display = 'none'; return; }
+      placed.push(r); el.style.display = 'block'; el.style.left = v.sx + 'px'; el.style.top = v.sy + 'px'; });
   });
   E.updUndo();
   E.api = {hint:(t, ms) => E.showHint(t, ms), limit:() => $('limit').click(), welcome: E.welcome};

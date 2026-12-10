@@ -26,11 +26,16 @@ export default function (E) {
     }],
     [933, () => {
   // ---- 3. camins i escales
+  // puntos ya puestos (bien visibles sobre la foto) mientras se dibuja un camino o una acequia
+  E.dotsObj = null;
+  E.setDots = (P, color) => { if (E.dotsObj) { E.scene.remove(E.dotsObj); E.disposeObj(E.dotsObj); E.dotsObj = null; } if (!P || !P.length) return;
+    const g = new THREE.Group(); P.forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.8, 14, 10), new THREE.MeshBasicMaterial({color, depthTest:false})); m.position.set(x, E.heightAt(x, z) + .9, z); m.renderOrder = 15; g.add(m); }); E.dotsObj = g; E.scene.add(g); };
   E.updPPrev = () => { if (E.pPrev) { E.scene.remove(E.pPrev); E.disposeObj(E.pPrev); E.pPrev = null; } E.pObjs.delete('__prev');
     const pts = E.sess.q ? E.sess.q.pts : (E.sess.pts && E.sess.pts.length ? (E.cursorPt ? [...E.sess.pts, E.cursorPt] : E.sess.pts) : null);
     if (pts && pts.length >= 2 && !E.sess.q) E.pPrev = E.buildPath({id:'__prev', pts, kind:E.pKindNew, w:PKIND[E.pKindNew].w}, true);
+    E.setDots(E.sess && !E.sess.q && E.sess.pts ? E.sess.pts : null, 0xff8a3d);
     if (window.__pRib) { E.scene.remove(window.__pRib); E.disposeObj(window.__pRib); window.__pRib = null; }
-    if (pts && pts.length >= 2 && !E.sess.q) { const rb = E.ribbon(pts, Math.max(1, PKIND[E.pKindNew].w), new THREE.MeshBasicMaterial({color:E.pKindNew === 'cotxe' ? 0xcdb98a : 0xe9d8a6, transparent:true, opacity:.9, depthTest:false})); rb.renderOrder = 13; E.scene.add(rb); window.__pRib = rb; } };
+    if (pts && pts.length >= 2 && !E.sess.q) { const rb = E.ribbon(pts, Math.max(1, PKIND[E.pKindNew].w), new THREE.MeshBasicMaterial({color:E.pKindNew === 'cotxe' ? 0xff7a1a : 0xffa13a, transparent:true, opacity:.85, depthTest:false})); rb.renderOrder = 13; E.scene.add(rb); window.__pRib = rb; } };
   E.setKind = k => { const q = E.sess && E.sess.q; if (!q) return; q.kind = k; q.w = PKIND[k].w; $('pW').value = q.w.toFixed(1); E.sess.changed(); E.commit(); };
   $('pkC').onclick = () => E.setKind('corriol');
   $('pkT').onclick = () => E.setKind('cotxe');
@@ -41,12 +46,12 @@ export default function (E) {
   $('addP').onclick = () => {
     $('pSave').textContent = 'Hecho'; $('pCancel').style.display = 'none'; $('pkNew').style.display = '';
     $('pForm').style.display = 'none'; $('pTitle2').textContent = 'Nuevo camino'; $('pSub2').textContent = 'Clic donde empieza y donde acaba. Puedes hacer varios seguidos. Para cambiar uno, tócalo después.'; $('pW').value = '1.2';
-    const s = {light:true, hint:'Clic para ir poniendo puntos · Doble clic o clic en el último punto para terminar · El + de un camino lo alarga', pts:[], ring:() => s.pts, minPts:1,
+    const s = {light:true, hint:'Clic para ir poniendo puntos · Doble clic o clic en el último punto para terminar', pts:[], ring:() => s.pts, minPts:1,
       snap:() => JSON.stringify(s.pts), restore:x => { s.pts = JSON.parse(x); }, changed:E.updPPrev,
       handles:() => { s.pts.forEach((_, i) => E.addHandle('v', () => s.pts[i], (x, z) => { s.pts[i] = [x, z]; }, {idx:i}));
-        if (!s.pts.length) E.paths.forEach(q => { if (q.pts.length < 2) return; [true, false].forEach(start => { if (s.ext && (s.ext.q !== q || s.ext.start !== start)) return;
+        if (E.EXT_HANDLES && !s.pts.length) E.paths.forEach(q => { if (q.pts.length < 2) return; [true, false].forEach(start => { if (s.ext && (s.ext.q !== q || s.ext.start !== start)) return;
           E.addHandle('m', () => { const P = q.pts, n = P.length, a = start ? P[0] : P[n-1], b = start ? P[1] : P[n-2], dx = a[0]-b[0], dz = a[1]-b[1], l = Math.hypot(dx, dz) || 1; return s.ext ? a : [a[0] + dx/l*2.5, a[1] + dz/l*2.5]; }, null,
-            {click:() => { if (s.ext) { E.pFinish(); return; } s.ext = {q, start}; E.rebuildHandles(); E.showHint(`Alargando «${q.name}»: clic para añadir puntos · Doble clic o clic en el + para terminar.`, 6000); }}); }); }); },
+            {click:() => { if (s.ext) { E.pFinish(); return; } s.ext = {q, start}; E.rebuildHandles(); E.showHint(`Alargando «${q.name}»: clic para añadir puntos · Doble clic para terminar.`, 6000); }}); }); }); },
       cancel:() => { if (s.ext) { E.pFinish(); return; } if (s.pts.length) { s.pts = []; E.rebuildHandles(); E.updPPrev(); E.showHint('Camino descartado.', 2000); return; } E.endSession(); },
       save:() => { E.pFinish(); E.endSession(); } };
     E.startSession('pdraw', 'ppanel', E.ringPose(E.fincaRing, 1.1), s);
@@ -131,17 +136,17 @@ export default function (E) {
     if (s.ext) { E.savePaths(); E.refreshAll(); E.showHint(`«${s.ext.q.name}» alargado.`, 3000); s.ext = null; E.rebuildHandles(); return; }
     if (s.pts.length < 2) { s.pts = []; E.rebuildHandles(); E.updPPrev(); return; }
     E.cursorPt = null; const q = {id:'p' + Date.now().toString(36), name:(() => { let k = E.paths.length + 1; while (E.paths.some(o => o.name === 'Camino ' + k)) k++; return 'Camino ' + k; })(), pts:s.pts.map(v => [...v]), kind:E.pKindNew, w:PKIND[E.pKindNew].w};
-    E.paths.push(q); E.savePaths(); E.refreshAll(); s.pts = []; E.rebuildHandles(); E.updPPrev(); E.histReset(); E.showHint(`«${q.name}» hecho. Para alargarlo, toca su +.`, 4000); }
+    E.paths.push(q); E.savePaths(); E.refreshAll(); s.pts = []; E.rebuildHandles(); E.updPPrev(); E.histReset(); E.showHint(`«${q.name}» hecho. Para cambiarlo o alargarlo, tócalo.`, 4000); }
 
   function pathSession(q, backup) {
     $('pSave').textContent = 'Guardar'; $('pCancel').style.display = ''; $('pkNew').style.display = 'none';
     $('pForm').style.display = 'block'; $('pTitle2').textContent = backup ? 'Editar camino' : 'Nuevo camino'; $('pSub2').textContent = 'Haz clic más allá del final para alargarlo, o arrastra el + del final. Arrastra los puntos para moverlos.';
     $('pName').value = q.name; $('pW').value = (q.w || 1.2).toFixed(1);
-    const s = {hint:'Haz clic más allá del final para alargar el camino · Arrastra los puntos · «Quitar punto» para borrar uno', q,
+    const s = {hint:'Haz clic más allá del final para alargar el camino · Arrastra los puntos · ↶ Deshacer si te equivocas', q,
       ring:() => q.pts, minPts:2, snap:() => JSON.stringify(q), restore:x => { Object.assign(q, JSON.parse(x)); },
       changed:() => { E.buildPath(q); E.updPStats(q); E.schedFine(); }, sync:() => { $('pName').value = q.name; $('pW').value = (q.w || 1.2).toFixed(1); },
       handles:() => { q.pts.forEach((_, i) => E.addHandle('v', () => q.pts[i], (x, z) => { q.pts[i] = [x, z]; }, {idx:i}));
-        E.addHandle('m', () => { const P = q.pts, n = P.length, a = P[n-1], b = P[n-2], dx = a[0]-b[0], dz = a[1]-b[1], l = Math.hypot(dx, dz) || 1; return [a[0] + dx/l*3, a[1] + dz/l*3]; }, null, {insert:q.pts.length}); },
+        if (E.EXT_HANDLES) E.addHandle('m', () => { const P = q.pts, n = P.length, a = P[n-1], b = P[n-2], dx = a[0]-b[0], dz = a[1]-b[1], l = Math.hypot(dx, dz) || 1; return [a[0] + dx/l*3, a[1] + dz/l*3]; }, null, {insert:q.pts.length}); },
       cancel:() => { if (backup) { Object.assign(q, JSON.parse(backup)); E.buildPath(q); } else { const o = E.pObjs.get(q.id); if (o) { E.pLayer.remove(o); E.disposeObj(o); } E.pObjs.delete(q.id); E.delLabel('p' + q.id); E.paths = E.paths.filter(o => o !== q); } E.refreshAll(); E.endSession(); } };
     if (E.mode === 'pdraw') { E.clearPreviews(); E.mode = 'pedit'; E.sess = s; E.clearHandles(); s.handles(); E.histReset(); E.showHint(s.hint); }
     else E.startSession('pedit', 'ppanel', E.ringPose(q.pts, 1.6), s);

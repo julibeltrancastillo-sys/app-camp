@@ -13,6 +13,8 @@ _Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 - **Git ordenat:** convenció de branques i PRs petits, plantilla de PR, revisió automàtica (tipus + proves + build) a cada PR. Vegeu «Com treballem» al README.
 - Privacitat: les dades reals de la finca (relleu, foto, parcel·les i partides) són fora del repo (`public/data/` a `.gitignore`).
 
+- **Usabilitat de l'editor (PR 3, tandes 1–D, 10/12):** × i clic-fora als desplegables, Capas amb filtres i seccions plegables, Ayuda per apartats i missatge central de controls, fitxes de bancal/lloc, panell flotant «Editar suelo y muros», murs només tancats, modes clar/fosc corregits, guia que deixa acabar saltant passos (+ pas opcional «Retocar el terreno»), casa editable amb un clic, riu/síquia visibles mentre s'estiren. Detall a `guia-prova/notes-juli-10-12.md` (fora del repo).
+
 ## Errors coneguts del prototip
 | # | Error | Estat |
 |---|---|---|
@@ -21,6 +23,8 @@ _Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 | 3 | Eina enganxada | No reproduït. Ara totes les sortides passen per un sol camí. A VERIFICAR. |
 | 4 | 404 en carregar | Era la icona de la pestanya; ara n'hi ha una. A VERIFICAR. |
 | 5 | Animació final a batzegades | Només es pot jutjar en un ordinador real. A VERIFICAR. |
+| — | **Es trencava en recarregar amb un edifici desat** («reading 'Casa'»): s'intentava dibuixar abans de tenir els estils. | **Arreglat** (la prova de fum ara posa una casa i recarrega). |
+| — | Murs de pedra amb imperfeccions als cantons/transicions | Base del mur més profunda (menys buits). **A VERIFICAR** amb captura de prop; pot caldre refer la malla. |
 | — | Botó «Esborra-ho tot» en català enmig de la UI en castellà | Arreglat («Borrarlo todo»). |
 
 ## Decisions

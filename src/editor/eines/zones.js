@@ -37,6 +37,7 @@ export default function (E) {
   // ---- zona de cultivo
   E.TIPOS = {herbaceos:['cH', 'Herbáceos (huerto): hortalizas y cultivos de ciclo corto.', '#f2b233'], lenosos:['cL', 'Leñosos: frutales, olivos, almendros y viña.', '#e0623a'], ganaderia:['cG', 'Ganadería (próximamente): corral, gallinero, colmenas. Ya puedes marcar dónde están.', '#b07cd8']};
   E.cTipo = 'herbaceos';
+  Object.values(E.TIPOS).forEach(([id,, col]) => { $(id).style.borderBottom = '4px solid ' + col; });   // el color de cada tipo se ve en su botón
   E.setTipo = t => { E.cTipo = t; Object.entries(E.TIPOS).forEach(([k, [id]]) => E.setPressed(id, k === t)); $('cNote').textContent = E.TIPOS[t][1]; };
   Object.entries(E.TIPOS).forEach(([k, [id]]) => $(id).onclick = () => E.setTipo(k));
   E.tipoNom = z => z.kind === 'agua' ? 'Agua' : ({herbaceos:'Herbáceos', lenosos:'Leñosos', ganaderia:'Ganadería'})[z.tipo] || 'Zona';
@@ -58,6 +59,8 @@ export default function (E) {
   E.KEEPTRAY = false;
   E.QD = {make:null, color:() => '#f2b233', pts:[], line:null, cur:null}; E.cMode = 'draw';
   // cerrar con la × de cada panel
+  // × también en los paneles de dibujo (equivale a «Cancelar»)
+  [['lpanel', 'lCancel'], ['tpanel', 'tCancel'], ['wpanel', 'wCancel'], ['mpanel', 'mCancel'], ['zpanel', 'zCancel'], ['ppanel', 'pCancel']].forEach(([id, c]) => { const x = document.createElement('button'); x.className = 'pX'; x.setAttribute('aria-label', 'Cerrar sin guardar'); x.title = 'Cerrar sin guardar'; x.textContent = '×'; x.onclick = () => $(c).click(); $(id).prepend(x); });
   ['cpanel', 'apanel', 'kpanel', 'mkpanel'].forEach(id => { const x = document.createElement('button'); x.className = 'pX'; x.setAttribute('aria-label', 'Cerrar'); x.textContent = '×'; x.onclick = () => tools.exit('x'); $(id).prepend(x); });
   // l'única porta de sortida de qualsevol eina (×, canvi d'eina, Guardar…): src/core/tools.ts
   tools.setCloser(() => { if (!E.sess) return; if (E.sess.light) E.closeLight(); else if (E.sess.cancel) E.sess.cancel(); });
@@ -166,7 +169,7 @@ export default function (E) {
   function qdActive() { return E.sess && E.QD.make && ((E.mode === 'cpick' && E.cMode === 'draw') || E.mode === 'apick'); }
 
   function setCMode(m) { E.cMode = m; E.setPressed('cDraw', m === 'draw'); E.setPressed('cBancal', m === 'bancal'); E.qdReset();
-    if (m === 'bancal') { E.mode = 'pickface'; E.showFaceOutlines(true); } else { if (E.mode === 'pickface') E.mode = 'cpick'; E.showFaceOutlines(false); E.showHint('Clic para poner puntos · Clic en el primer punto o doble clic para cerrar', 6000); } }
+    if (m === 'bancal') { E.mode = 'pickface'; E.showFaceOutlines(true); E.flyTo(E.dronePose(), 1); } else { if (E.mode === 'pickface') E.mode = 'cpick'; E.showFaceOutlines(false); E.showHint('Clic para poner puntos · Clic en el primer punto o doble clic para cerrar', 6000); } }
 
   function aZone(sub) { ['aPis', 'aBal'].forEach(i => E.setPressed(i, (i === 'aPis') === (sub === 'piscina'))); E.qdReset();
     E.QD.color = () => sub === 'piscina' ? '#3cc8dc' : '#3d86c6'; E.QD.make = r => ({id:'z' + Date.now().toString(36), kind:'agua', sub:sub === 'piscina' ? 'piscina' : undefined, color:E.QD.color(), name:E.zName(sub === 'piscina' ? 'Piscina' : 'Balsa'), ring:r});

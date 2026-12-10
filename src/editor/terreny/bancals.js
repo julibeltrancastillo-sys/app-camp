@@ -117,7 +117,7 @@ export default function (E) {
         const hi = E.tH(t, x, z) + (fr ? E.brushD(x - nx*off, z - nz*off) : 0);
         let go = nb ? E.tH(nb, ox, oz) : heightN(ox, oz); if (fr) { const v = E.fineH(ox, oz); if (v !== null) go = v; }
         const shared = (nb && go >= hi - .02) || Math.abs(hi - go) < .12 || E.pathGap(x, z) || E.isTal(x, z);   // el mur el fa el bancal de dalt; on passa un camí, s'obre
-        const y0 = shared ? hi : Math.min(hi, go) - .3, y1 = shared ? hi : Math.max(hi, go) + .06, u = (acc + len*s/n)/1.4;
+        const y0 = shared ? hi : Math.min(hi, go) - .8, y1 = shared ? hi : Math.max(hi, go) + .06, u = (acc + len*s/n)/1.4;
         wp.push(x, y0, z, x, y1, z); wu.push(u, y0/1.1, u, y1/1.1);
         if (s) { const a = vi - 2; wi.push(a, a+2, a+1, a+1, a+2, a+3); } vi += 2; }
       acc += len;
