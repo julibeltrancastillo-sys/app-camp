@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+# Dades reals de la finca (ubicació): mai al repo. Vegeu README.
+public/data/
