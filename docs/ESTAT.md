@@ -9,6 +9,8 @@ _Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 - **Desfer/refer** sobre instantànies del model (15 passos). Arreglat de pas: després de desfer, les parades d'hort quedaven sense desar.
 - **Exportació i importació JSON** (Ajustes): copiar, descarregar i importar. S'importa també el «Copiar mis datos» del prototip, i les dades del prototip del mateix navegador es migren soles.
 - **Proves:** 14 proves del model, del desat i de l'exportació (`npm test`); prova de fum en navegador (`npm run smoke`) amb 15 comprovacions de fluxos de l'editor, passada també contra el prototip per comparar.
+- **Editor partit en mòduls** (PR 2): `src/editor/editor.js` (2.200 línies) → 32 mòduls per eina i per peça (`eines/`, `escena/`, `terreny/`, `ui/`), sense cap canvi visible. Comparteixen l'estat `E`; cada mòdul declara els seus passos d'arrencada amb el número d'ordre original, i així s'executen exactament com al prototip.
+- **Git ordenat:** convenció de branques i PRs petits, plantilla de PR, revisió automàtica (tipus + proves + build) a cada PR. Vegeu «Com treballem» al README.
 - Privacitat: les dades reals de la finca (relleu, foto, parcel·les i partides) són fora del repo (`public/data/` a `.gitignore`).
 
 ## Errors coneguts del prototip
@@ -23,11 +25,13 @@ _Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 
 ## Decisions
 - Stack i model de dades: [ADR 0001](adr/0001-stack-i-model-de-dades.md).
-- Migració per passos («figuera estranguladora»): l'editor és encara un fitxer gran (`src/editor/editor.js`, sense tipar) que es va partint. Fer-ho tot de cop hauria posat en risc la paritat que la Juli ja ha aprovat.
+- Migració per passos («figuera estranguladora»): primer el codi tal qual al repo (PR 1), després partit en mòduls sense canviar res (PR 2), després tipat mòdul a mòdul. Fer-ho tot de cop hauria posat en risc la paritat que la Juli ja ha aprovat.
+- Partició feta amb una transformació automàtica del codi (anàlisi d'àmbits): cap línia de lògica reescrita a mà, per no introduir errors.
+- Per provar: la versió publicada com a artifact privat de Claude (gratis, amb el pla actual). GitHub Pages descartat: amb repo privat cal pla de pagament i la web seria pública (ubicació de la finca).
 - Three.js es queda a r170 (el del prototip). camera-controls, three-mesh-bvh, N8AO i els models CC0 encara **no** s'han fet servir: primer paritat.
 
 ## Pendent
-1. **Partir l'editor en mòduls tipats**, una eina per mòdul (ordre proposat: Lugar/Árbol/Agua → Zonas de cultivo → Camino → Bancales → Límite → Modelar), cada pas amb la prova de fum.
+1. **Tipar els mòduls de l'editor** i reduir l'estat compartit `E` (cada eina amb el seu propi estat i una interfície clara). Ordre proposat: marques (Lugar/Árbol/Agua) → zones → camins → bancals → límit → modelar, cada pas amb la prova de fum.
 2. **Textos:** ara són dins del codi, en castellà. En partir cada mòdul, passen a `src/i18n/es.ts` (i `ca.ts` quan toqui).
 3. Errors 1–5: provar-los en un navegador real (Mac del pare, Android de la Juli, iPhone).
 4. Millores ja demanades (de `prova-3d/pendents-migracio.md`): escales, Kily i animació final (part 2), dibuixos dels llocs, vores de bancal clicables en tàctil, mòbil, accessibilitat.
@@ -38,6 +42,6 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 
 ## Riscos
 - **Pèrdua de dades:** tot viu en un navegador. Fins que hi hagi sincronització, cal **descarregar el JSON sovint** (Ajustes › Descargar mis datos).
-- `src/editor/editor.js` encara és gran i sense tipus: canviar-hi coses és lent. Mitigació: partir-lo per mòduls amb la prova de fum.
+- Els mòduls de l'editor encara no tenen tipus i comparteixen molt estat (`E`): un canvi en una eina pot afectar-ne una altra. Mitigació: prova de fum a cada PR i tipar-los un a un.
 - La prova automàtica usa un navegador sense targeta gràfica: no veu rendiment ni tacte. Cal prova en aparells reals.
 - Les dades de prova (relleu, foto) són de la zona de prova de 600 × 600 m; l'app real necessitarà un servidor per consultar Catastro i IGN.

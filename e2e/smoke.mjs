@@ -30,7 +30,7 @@ await p.screenshot({ path: `${shots}-1-inici.png`, ...SHOT });
 const results = [];
 // quants elements vigents d'un tipus hi ha desats (model nou o claus del prototip)
 const countKind = (k) => p.evaluate((k) => { const d = localStorage.getItem('appcamp.finca.v1'); if (d) return JSON.parse(d).entities.filter((e) => e.kind === k && !e.time.validTo).length;
-  const old = { zona: 'finca3d.v5.zonesl', marca: 'finca3d.v11.marcas' }[k]; return JSON.parse(localStorage.getItem(old) || '[]').length; }, k);
+  const old = { zona: 'finca3d.v5.zonesl', marca: 'finca3d.v11.marcas', muro: 'finca3d.v5.murs' }[k]; return JSON.parse(localStorage.getItem(old) || '[]').length; }, k);
 const check = async (name, fn) => { try { const ok = await fn(); results.push([ok ? 'OK ' : 'FALLA', name]); } catch (e) { results.push(['FALLA', name + ' · ' + e.message.split('\n')[0]]); } };
 const visible = (sel) => p.locator(sel).isVisible();
 const tile = (st) => p.locator(`#tl .tile[data-st="${st}"]`);
@@ -74,6 +74,19 @@ await check('Guardar posa el mode joc', async () => { await p.click('#modeSave')
 await check('Editar torna a l\'editor', async () => { await p.click('#modeEdit'); await p.waitForTimeout(500); return p.evaluate(() => !document.body.classList.contains('playmode')); });
 await p.reload(); await p.waitForFunction(() => window.__f3d, null, { timeout: 60000 }); await p.waitForTimeout(1500);
 await check('Després de recarregar, la zona hi és', () => p.evaluate(() => [...document.querySelectorAll('.lab')].some((l) => /Huerto/.test(l.textContent))));
+// 6. eines de Terreno: s'obren i es tanquen; una línia de bancal es desa
+const openT = async (st) => { if (!(await tile(st).isVisible())) await p.click('.db[data-m="t"]'); await tile(st).click(); await p.waitForTimeout(500); return p.evaluate(() => window.__f3d.st()); };
+for (const [st, nom] of [[1, 'Límite'], [3, 'Camino'], [4, 'Modelar']]) {
+  await check(`Terreno › ${nom} s'obre i es tanca`, async () => { const a = await openT(st); await p.keyboard.press('Escape'); await p.waitForTimeout(400); const b = await p.evaluate(() => window.__f3d.st()); if (b.sess) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } return a.sess && !(await p.evaluate(() => window.__f3d.st().sess)); });
+}
+await check('Terreno › Bancales: dibuixar una línia la desa', async () => {
+  const n0 = await countKind('muro'); await openT(2);
+  for (const [x, y] of [[560, 300], [700, 420], [860, 520]]) { await p.mouse.click(x, y); await p.waitForTimeout(150); }
+  await p.keyboard.press('Enter'); await p.waitForTimeout(800);
+  await p.click('#wSave'); await p.waitForTimeout(1500);   // Bancales és una eina amb Guardar/Cancelar
+  await p.screenshot({ path: `${shots}-5-bancal.png`, ...SHOT });
+  return (await countKind('muro')) === n0 + 1;
+});
 await check('Sense errors a la consola', () => errors.length === 0);
 
 console.log(results.map((r) => r.join('  ')).join('\n'));
