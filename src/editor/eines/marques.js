@@ -122,7 +122,9 @@ export default function (E) {
   function previewLine(P) { if (E.rPrev) { E.scene.remove(E.rPrev); E.disposeObj(E.rPrev); E.rPrev = null; }
     if (E.lineObj) { E.scene.remove(E.lineObj); E.disposeObj(E.lineObj); E.lineObj = null; }
     if (E.mode === 'mline' && E.kType === 'Río' && P && P.length > 1) { E.rPrev = E.ribbon(P, +$('kW').value); E.scene.add(E.rPrev); return; }   // el riu, amb el seu ample real
+    if (E.setDots) E.setDots(P && P.length ? P : null, 0x2f8de4);
     if (!P || P.length < 2) return;
+    if (E.mode === 'mline') { E.rPrev = E.ribbon(P, 1, new THREE.MeshBasicMaterial({color:0x2f8de4, transparent:true, opacity:.85, depthTest:false})); E.rPrev.renderOrder = 13; E.scene.add(E.rPrev); return; }   // la acequia se ve mientras la dibujas
     E.lineObj = new THREE.Line(new THREE.BufferGeometry().setFromPoints(E.drape(P.length > 1 ? P : [P[0], P[0]], .5, false).map(([a, b]) => new THREE.Vector3(a, E.heightAt(a, b) + .3, b))), new THREE.LineBasicMaterial({color:0x3d86c6, depthTest:false})); E.lineObj.renderOrder = 12; E.scene.add(E.lineObj); }
 
   // ---- tocar un edificio, árbol o lugar: moverlo, girarlo o cambiar su tamaño (como en un juego)

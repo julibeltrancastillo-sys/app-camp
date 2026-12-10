@@ -19,10 +19,16 @@ export default function (E) {
   E.actions = `<div class="row" style="margin-top:12px"><button class="btn ghost" id="del">Borrar</button><button class="btn pri" id="edit">Editar forma</button></div>`;
   E.MODE_TXT = {pla:'Llano: todo el bancal a la misma altura.', incl:'Inclinado: baja en rampa hacia el lado de abajo, como un degradado.', natural:'Natural: se queda como el terreno real (talud, margen, la orilla del río). Sin muro.'};
   $('close').onclick = E.hideInfo;
+  // panel flotante «Editar bancal» (se puede mover y cerrar)
+  document.body.insertAdjacentHTML('beforeend', '<div id="bedEd" class="card" role="dialog" aria-label="Editar bancal"></div>');
+  E.edOpen = false; E.openBedEd = () => { E.edOpen = true; $('bedEd').style.display = 'block'; }; E.closeBedEd = () => { E.edOpen = false; $('bedEd').style.display = 'none'; };
+  { let dr = null; const el = $('bedEd'); el.addEventListener('pointerdown', e => { if (!e.target.closest('#edH b')) return; const r = el.getBoundingClientRect(); dr = {dx:e.clientX - r.left, dy:e.clientY - r.top}; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!dr) return; el.style.left = Math.max(0, Math.min(innerWidth - 120, e.clientX - dr.dx)) + 'px'; el.style.top = Math.max(0, Math.min(innerHeight - 60, e.clientY - dr.dy)) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; });
+    el.addEventListener('pointerup', () => { dr = null; }); }
     }],
   ];
 
-  function hideInfo() { E.clearHi(); $('info').style.display = 'none'; if (E.selected) { E.bedObjs.get(E.selected)?.userData.outline?.material.color.set(0xf4e6cf); E.selected = null; } }
+  function hideInfo() { E.closeBedEd(); E.clearHi(); $('info').style.display = 'none'; if (E.selected) { E.bedObjs.get(E.selected)?.userData.outline?.material.color.set(0xf4e6cf); E.selected = null; } }
 
   function showBed(b) {
     if (!b) return; E.hideInfo(); E.selected = b.id; E.bedObjs.get(b.id)?.userData.outline?.material.color.set(0xff6a1a);
@@ -59,21 +65,29 @@ export default function (E) {
     let murs = '';
     if (!nat) { ctl += `<button class="btn ghost sm" id="kFit" style="width:100%;margin-top:8px">Ajustar al terreno</button>`;
       murs = `<div class="murs"><div class="lbl">Muros del bancal</div><div class="seg" role="group"><button class="btn sm" id="kMur" aria-pressed="${!t.talAll && !(t.tal && t.tal.length)}">Todos con muro</button><button class="btn sm" id="kTal" aria-pressed="${!!t.talAll}">Todos en talud</button></div><p class="note">O toca un muro en el mapa para cambiar solo ese borde.</p></div>`; }
-    $('infoBody').innerHTML = `${E.nameIn(t.name)}<p class="sub">${nat ? 'Terreno natural' : 'Bancal con muro de piedra'} · ${fmt(areaOf(t.ring), 0)} m²</p>
-      <div class="stats">${E.stat(alt, 'Altitud')}${nat ? E.stat('—', 'Muro') : E.stat(fmt(st.wmax, 1) + ' m', 'Muro más alto')}</div>
-      ${murs}<details class="more2"><summary>Editar suelo y altura</summary>
+    const wallHelp = `<p class="note">Un muro separa dos bancales a distinta altura. Aquí eliges si el borde es de piedra o un talud de tierra. También puedes tocar un muro en el mapa para cambiar solo ese borde.</p>`;
+    $('bedEd').innerHTML = `<div class="edh" id="edH"><b>Editar «${E.esc(t.name)}»</b><button class="pX2" id="edX" aria-label="Cerrar" title="Cerrar">×</button></div>
       <div class="lbl">Cómo es el suelo</div>
       <div class="seg" role="group" aria-label="Cómo es el suelo"><button class="btn" id="mPla" aria-pressed="${t.mode === 'pla'}">Llano</button><button class="btn" id="mIncl" aria-pressed="${incl}">Inclinado</button><button class="btn" id="mNat" aria-pressed="${nat}">Natural</button></div>
-      <p class="note">${E.MODE_TXT[t.mode]}</p>${ctl}</details><div class="zlist" id="zlist"></div>
-      ${E.faces.length > 1 ? '<button class="btn ghost" id="kDelB" style="width:100%;margin-top:10px">Quitar este bancal (se une al de al lado)</button>' : ''}
-      <p class="note" style="margin-top:10px">Para cambiar su forma, mueve sus líneas (Terreno › Bancales). Toca un borde para cambiar su altura.</p>`;
-    { const zs = E.zones.filter(z => z.of === t.id || (z.ring && !z.allFinca && inPoly(...centroid(z.ring), t.ring)));
-      $('zlist').innerHTML = zs.length ? `<div class="lbl">Zonas en este bancal</div>` + zs.map(z => `<div class="zr"><i style="background:${z.color}"></i><b>${E.esc(z.name)}</b><button data-ze="${z.id}" aria-label="Editar ${E.esc(z.name)}" title="Editar">✎</button><button data-zd="${z.id}" aria-label="Borrar ${E.esc(z.name)}" title="Borrar">×</button></div>`).join('') : '';
+      <p class="note">${E.MODE_TXT[t.mode]}</p>${ctl}${murs ? murs.replace('<p class="note">O toca un muro en el mapa para cambiar solo ese borde.</p>', wallHelp) : ''}`;
+    $('edX').onclick = () => E.closeBedEd();
+    $('infoBody').innerHTML = `${E.nameIn(t.name)}<p class="sub">${nat ? 'Terreno natural' : 'Bancal con muro de piedra'} · ${fmt(areaOf(t.ring), 0)} m²</p>
+      <div class="stats">${E.stat(alt, 'Altitud')}${nat ? E.stat('—', 'Muro') : E.stat(fmt(st.wmax, 1) + ' m', 'Muro más alto')}</div>
+      <button class="btn pri" id="kEd" style="width:100%">Editar suelo y muros</button>
+      <div class="zlist" id="zlist"></div>
+      ${E.faces.length > 1 ? '<button class="link sm" id="kDelB">Quitar este bancal</button>' : ''}`;
+    $('kEd').onclick = () => E.openBedEd();
+    { const zs = E.zones.filter(z => z.of === t.id || (z.ring && !z.allFinca && inPoly(...centroid(z.ring), t.ring))), TN = {herbaceos:'Herbáceos', lenosos:'Leñosos', ganaderia:'Ganadería'};
+      const kinds = [...new Set(zs.map(z => z.tipo || 'otras'))], f = kinds.includes(E.zlF) ? E.zlF : 'todas';
+      const shown = zs.filter(z => f === 'todas' || (z.tipo || 'otras') === f);
+      $('zlist').innerHTML = zs.length ? `<div class="lbl">Zonas en este bancal (${zs.length})</div>` + (kinds.length > 1 ? `<div class="lchips">${['todas', ...kinds].map(k => `<button class="fchip" data-zf="${k}" aria-pressed="${f === k}">${k === 'todas' ? 'Todas' : TN[k] || 'Otras'}</button>`).join('')}</div>` : '')
+        + shown.map(z => `<div class="zr"><i style="background:${z.color}"></i><b>${E.esc(z.name)}</b><button data-ze="${z.id}" aria-label="Editar ${E.esc(z.name)}" title="Editar">✎</button><button data-zd="${z.id}" aria-label="Borrar ${E.esc(z.name)}" title="Borrar">×</button></div>`).join('') : '<p class="note">Todavía no hay zonas en este bancal.</p>';
+      $('zlist').querySelectorAll('[data-zf]').forEach(b => b.onclick = () => { E.zlF = b.dataset.zf; E.showTerrace(t); });
       $('zlist').querySelectorAll('[data-ze]').forEach(b => b.onclick = () => E.showZone(E.zones.find(z => z.id === b.dataset.ze)));
       $('zlist').querySelectorAll('[data-zd]').forEach(b => b.onclick = () => { E.delItem('z', E.zones.find(z => z.id === b.dataset.zd)); E.showTerrace(t); }); }
     $('info').style.display = 'block';
     E.onName(v => { t.name = v; t.autoName = false; E.saveTerraces(); if (t.mode === 'natural') E.reAll(); else E.buildTerrace(t); });
-    const again = () => { const o = $('infoBody').querySelector('details.more2')?.open; E.showTerrace(t); if (o) $('infoBody').querySelector('details.more2')?.setAttribute('open', ''); };   // «Más ajustes» no se cierra al tocar + o −
+    const again = () => { const o = E.edOpen; E.showTerrace(t); if (o) E.openBedEd(); };   // el panel «Editar» no se cierra al tocar + o −
     const apply = fn => { fn(); t.auto = false; t.sloped = t.mode === 'incl'; E.saveTerraces(); E.reAll(); again(); };
     if ($('kZone')) $('kZone').onclick = () => { let z = E.zones.find(o => o.of === t.id);
       if (!z) { z = {id:'z' + Date.now().toString(36), name:t.name, color:E.ZCOL[E.zones.length % E.ZCOL.length], ring:t.ring.map(q => [...q]), of:t.id}; E.zones.push(z); E.saveZones(); E.buildZone(z); E.renderLegend(); }
@@ -85,7 +99,7 @@ export default function (E) {
     const setS = v => apply(() => { t.hb = t.ha - v/100*L; });
     if ($('kH')) $('kH').onchange = () => { const v = parseFloat($('kH').value); if (isFinite(v)) setH(v); };
     if ($('kS')) $('kS').onchange = () => { const v = parseFloat($('kS').value); if (isFinite(v)) setS(Math.max(0, Math.min(100, v))); };
-    $('infoBody').querySelectorAll('[data-d]').forEach(btn => btn.onclick = () => { const [id, d] = btn.dataset.d.split(':'); const v = parseFloat($(id).value) + (id === 'kS' ? 1 : .1)*d; id === 'kS' ? setS(Math.max(0, Math.min(100, v))) : setH(v); });
+    $('bedEd').querySelectorAll('[data-d]').forEach(btn => btn.onclick = () => { const [id, d] = btn.dataset.d.split(':'); const v = parseFloat($(id).value) + (id === 'kS' ? 1 : .1)*d; id === 'kS' ? setS(Math.max(0, Math.min(100, v))) : setH(v); });
     if ($('kRamp')) $('kRamp').onclick = () => apply(() => { t.ha = +heightN(t.a[0], t.a[1]).toFixed(2); t.hb = +E.neighbourLevel(t, t.b, t.a).toFixed(2); });
     if ($('kTal')) { $('kTal').onclick = () => { t.talAll = true; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); };
       $('kMur').onclick = () => { t.talAll = false; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); }; }

@@ -34,9 +34,9 @@ export default function (E) {
     const mk = c => E.marks.filter(m => m.cat === c), mrow = m => row('m', m.id, E.CATCOL[m.cat], m.name, m.shape === 'rect' ? fmt(areaOf(m.pts), 0) + ' m²' : m.pts.length > 1 ? fmt(m.pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - m.pts[i-1][0], q[1] - m.pts[i-1][1]) : 0, 0), 0) + ' m' : (m.type !== m.name.replace(/ \d+$/, '') ? m.type : ''));
     const zx = z => fmt(areaOf(z.ring), 0) + ' m²' + (z.kind === 'agua' ? '' : ' · ' + ({herbaceos:'herbáceos', lenosos:'leñosos', ganaderia:'ganadería'}[z.tipo] || 'zona') + (z.cub ? ' · cubierta' : ''));
     const GR = [['todo', 'Todo'], ['terreno', 'Terreno'], ['cultivos', 'Cultivos'], ['arboles', 'Árboles'], ['lugares', 'Lugares'], ['agua', 'Agua']];
-    let h = `<div class="lhead"><b>Capas</b><button class="lmin" id="lMin" aria-label="${E.legMin ? 'Mostrar' : 'Plegar'} la lista" title="${E.legMin ? 'Mostrar' : 'Plegar'}">${E.legMin ? '+' : '–'}</button></div>`
+    let h = `<div class="lhead"><b>Capas</b><button class="fchip" id="lAll" title="Volver a mostrar todo lo oculto y quitar el filtro">Mostrar todo</button></div>`
       + `<div class="lbody"><details class="lhelp"><summary>¿Qué es esto?</summary><p>Todo lo que hay en tu finca. Toca un nombre para ir a él y ver su ficha. «ocultar» lo esconde del mapa sin borrarlo; la papelera sí lo borra.</p></details>`
-      + `<div class="lchips" role="group" aria-label="Filtrar">${GR.map(([k, n]) => `<button class="chip" data-g="${k}" aria-pressed="${(E.legF || 'todo') === k}">${n}</button>`).join('')}</div>`;
+      + `<div class="lchips" role="group" aria-label="Filtrar">${GR.map(([k, n]) => `<button class="fchip" data-g="${k}" aria-pressed="${(E.legF || 'todo') === k}">${n}</button>`).join('')}</div>`;
     h += `<section data-g="terreno"><h3>Terreno</h3>` + row('f', '', '#ff8a3d', 'Límite de la finca', Math.round(areaOf(E.fincaRing)).toLocaleString('es-ES') + ' m²', false);
     h += `<h4>Bancales (${E.faces.length})</h4>` + (E.faces.length ? E.faces.map(t => row('t', t.id, t.mode === 'natural' ? '#93a96f' : '#b9a88a', t.name, (t.mode === 'natural' ? 'natural · ' : t.mode === 'incl' ? 'inclinado · ' : 'llano · ') + Math.round(areaOf(t.ring)) + ' m²', E.faces.length > 1)).join('') : none('Pon muros para dividir la finca en bancales.'));
     if (E.walls.length) h += `<h4>Líneas de bancal (${E.walls.length})</h4>` + E.walls.map((w, i) => row('w', i, '#8b7a62', 'Línea ' + (i + 1), fmt(w.pts.reduce((a, q, k) => k ? a + Math.hypot(q[0] - w.pts[k-1][0], q[1] - w.pts[k-1][1]) : 0, 0), 0) + ' m')).join('');
@@ -49,9 +49,14 @@ export default function (E) {
     h += '</section></div>';
     $('legend').innerHTML = h; $('legend').classList.toggle('collapsed', !!E.legMin);
     const applyF = () => { const f = E.legF || 'todo'; $('legend').querySelectorAll('section[data-g]').forEach(x => { x.hidden = f !== 'todo' && x.dataset.g !== f; });
-      $('legend').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.g === f))); };
-    $('legend').querySelectorAll('.chip').forEach(c => c.onclick = () => { E.legF = c.dataset.g; applyF(); }); applyF();
-    $('lMin').onclick = () => { E.legMin = !E.legMin; E.renderLegend(); };
+      $('legend').querySelectorAll('.fchip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.g === f))); };
+    $('legend').querySelectorAll('.fchip').forEach(c => c.onclick = () => { E.legF = c.dataset.g; applyF(); }); applyF();
+    $('lAll').onclick = () => { E.HID = {}; E.legF = 'todo'; E.legC = {}; E.applyHid(); E.renderLegend(); };
+    E.legC = E.legC || {};   // cada apartado se pliega con su flecha (como en una hoja de cálculo)
+    $('legend').querySelectorAll('section[data-g]').forEach(x => { const g = x.dataset.g, h3 = x.querySelector('h3'); if (!h3) return;
+      h3.insertAdjacentHTML('afterbegin', `<button class="car" aria-label="Plegar o desplegar" aria-expanded="${!E.legC[g]}">${E.legC[g] ? '▸' : '▾'}</button>`);
+      x.classList.toggle('folded', !!E.legC[g]);
+      h3.querySelector('.car').onclick = ev => { ev.stopPropagation(); E.legC[g] = !E.legC[g]; E.renderLegend(); }; });
     $('legend').querySelectorAll('.eye').forEach(e => e.onclick = ev => { ev.stopPropagation(); E.HID[e.dataset.l] = !E.HID[e.dataset.l]; E.applyHid(); E.renderLegend(); });
     $('legend').querySelectorAll('[data-del]').forEach(b => b.onclick = ev => { ev.stopPropagation(); if (E.sess) return; const [k, id] = b.dataset.del.split(':');
       if (k === 't') { const t = E.faces.find(x => x.id === id); if (t) E.removeBancal(t); return; }

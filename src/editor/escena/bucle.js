@@ -10,6 +10,7 @@ export default function (E) {
   // ---- bucle
   E.resize = () => { const w = innerWidth, h = innerHeight; E.renderer.setSize(w, h, false); E.camera.aspect = w/h; E.camera.updateProjectionMatrix(); };
   addEventListener('resize', E.resize);
+  new ResizeObserver(() => E.resize()).observe(document.documentElement);   // también cuando cambia el marco (p. ej. al cerrar un panel de la página que lo contiene)
   E.resize();
   E.v3 = new THREE.Vector3(); E.needle = $('needle');
   E.renderer.setAnimationLoop(now => {

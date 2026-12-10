@@ -26,11 +26,16 @@ export default function (E) {
     }],
     [933, () => {
   // ---- 3. camins i escales
+  // puntos ya puestos (bien visibles sobre la foto) mientras se dibuja un camino o una acequia
+  E.dotsObj = null;
+  E.setDots = (P, color) => { if (E.dotsObj) { E.scene.remove(E.dotsObj); E.disposeObj(E.dotsObj); E.dotsObj = null; } if (!P || !P.length) return;
+    const g = new THREE.Group(); P.forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.8, 14, 10), new THREE.MeshBasicMaterial({color, depthTest:false})); m.position.set(x, E.heightAt(x, z) + .9, z); m.renderOrder = 15; g.add(m); }); E.dotsObj = g; E.scene.add(g); };
   E.updPPrev = () => { if (E.pPrev) { E.scene.remove(E.pPrev); E.disposeObj(E.pPrev); E.pPrev = null; } E.pObjs.delete('__prev');
     const pts = E.sess.q ? E.sess.q.pts : (E.sess.pts && E.sess.pts.length ? (E.cursorPt ? [...E.sess.pts, E.cursorPt] : E.sess.pts) : null);
     if (pts && pts.length >= 2 && !E.sess.q) E.pPrev = E.buildPath({id:'__prev', pts, kind:E.pKindNew, w:PKIND[E.pKindNew].w}, true);
+    E.setDots(E.sess && !E.sess.q && E.sess.pts ? E.sess.pts : null, 0xff8a3d);
     if (window.__pRib) { E.scene.remove(window.__pRib); E.disposeObj(window.__pRib); window.__pRib = null; }
-    if (pts && pts.length >= 2 && !E.sess.q) { const rb = E.ribbon(pts, Math.max(1, PKIND[E.pKindNew].w), new THREE.MeshBasicMaterial({color:E.pKindNew === 'cotxe' ? 0xcdb98a : 0xe9d8a6, transparent:true, opacity:.9, depthTest:false})); rb.renderOrder = 13; E.scene.add(rb); window.__pRib = rb; } };
+    if (pts && pts.length >= 2 && !E.sess.q) { const rb = E.ribbon(pts, Math.max(1, PKIND[E.pKindNew].w), new THREE.MeshBasicMaterial({color:E.pKindNew === 'cotxe' ? 0xff7a1a : 0xffa13a, transparent:true, opacity:.85, depthTest:false})); rb.renderOrder = 13; E.scene.add(rb); window.__pRib = rb; } };
   E.setKind = k => { const q = E.sess && E.sess.q; if (!q) return; q.kind = k; q.w = PKIND[k].w; $('pW').value = q.w.toFixed(1); E.sess.changed(); E.commit(); };
   $('pkC').onclick = () => E.setKind('corriol');
   $('pkT').onclick = () => E.setKind('cotxe');

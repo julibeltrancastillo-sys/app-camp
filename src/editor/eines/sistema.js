@@ -119,7 +119,7 @@ export default function (E) {
     tools.end(); E.checkFin();
   }
 
-  function clearPreviews() { if (window.__pRib) { E.scene.remove(window.__pRib); E.disposeObj(window.__pRib); window.__pRib = null; }
+  function clearPreviews() { if (E.setDots) E.setDots(null); if (window.__pRib) { E.scene.remove(window.__pRib); E.disposeObj(window.__pRib); window.__pRib = null; }
     [E.drawLine, E.pPrev, E.prevObj].forEach(o => { if (o) { E.scene.remove(o); E.disposeObj(o); } }); E.drawLine = E.pPrev = E.prevObj = null;
     if (E.pObjs.has('__prev')) E.pObjs.delete('__prev');
   }
