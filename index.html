@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La finca · App del camp</title>
+<meta name="claude:search" content="Editor 3D de una finca agrícola en terrazas, como un juego de construcción: se marca el límite, los bancales, los caminos, las zonas de cultivo, los árboles y los lugares sobre el relieve real. Vista de dron, modo satélite o juego, y botones Editar y Guardar.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 19l6-9 4 5 3-4 7 8z' fill='%234d7a33'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load"><div><b>La finca en 3D</b><span id="loadmsg">Cargando el relieve y la ortofoto…</span></div></div>
+<div id="rst" class="dlgbg" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="rstT">
+  <h2 id="rstT">¿Empezar de cero?</h2>
+  <p class="sub">Se borrarán el límite, los muros, los bancales, los caminos, las zonas, los árboles y los lugares que has hecho en este navegador. Volverás a la bienvenida, como un usuario nuevo.</p>
+  <div class="row"><button class="btn ghost" id="rstNo">Cancelar</button><button class="btn pri" id="rstYes">Borrarlo todo</button></div>
+</div></div>
+<div id="onb" hidden>
+  <section class="os" id="o1" aria-labelledby="o1t">
+    <svg class="hero" viewBox="0 0 480 270" role="img" aria-label="Bancales de piedra seca con un olivo">
+      <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd7e6"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient>
+      <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c3a0"/><stop offset="1" stop-color="#a8885f"/></linearGradient></defs>
+      <rect width="480" height="270" fill="url(#gs)"/>
+      <circle cx="390" cy="62" r="26" fill="#ffe7a8"/>
+      <path d="M0 120 C80 96 150 104 220 92 S380 70 480 86 V270 H0z" fill="#b9b08a" opacity=".55"/>
+      <g id="terr"><path d="M0 150 L480 128 V150 L0 172z" fill="#9aa86a"/><path d="M0 172 L480 150 V166 L0 190z" fill="url(#gw)"/></g>
+      <use href="#terr" transform="translate(0 40)"/><use href="#terr" transform="translate(0 80)"/>
+      <path d="M0 270 V230 L480 208 V270z" fill="#8c9b5c"/>
+      <g fill="#7c6a4f"><rect x="118" y="112" width="6" height="34" rx="2"/><rect x="318" y="146" width="6" height="30" rx="2"/></g>
+      <g fill="#6f8a4c"><ellipse cx="121" cy="104" rx="30" ry="18"/><ellipse cx="106" cy="112" rx="16" ry="10"/><ellipse cx="321" cy="140" rx="24" ry="14"/></g>
+      <g fill="#d8602a"><path d="M232 182 l10 -18 l10 18z"/></g>
+      <g stroke="#fff" stroke-width="2" stroke-dasharray="6 5" fill="none" opacity=".9"><path d="M60 200 L420 176 L436 236 L52 256z"/></g>
+    </svg>
+    <h1 id="o1t">Tu finca, en 3D</h1>
+    <p class="lead">En un par de minutos la verás como desde un dron, con el relieve y los límites reales. No hace falta cuenta ni contraseña.</p>
+    <button class="btn pri big" id="oStart" data-focus>Empezar</button>
+  </section>
+
+  <section class="os" id="o2" hidden aria-labelledby="o2t">
+    <button class="btn oback" data-back="o1">‹ Atrás</button>
+    <h2 id="o2t">¿Dónde está la finca?</h2>
+    <div class="olab">Busca un lugar que conozcas cerca de la finca</div>
+    <div class="combo"><input id="oQ" role="combobox" aria-expanded="false" aria-controls="oSug" aria-autocomplete="list" placeholder="Partida, pueblo, coordenadas o referencia" autocomplete="off" data-focus aria-label="Buscar">
+      <ul id="oSug" role="listbox" hidden></ul></div>
+    <p class="small" style="margin-top:-6px">Por ejemplo, el nombre de la partida o paraje (Berenguer, Mas de Garcia…), el pueblo o un enlace de Google Maps.</p>
+    <div class="oerr" id="oErr" role="alert" hidden></div>
+    <div class="or">o bien</div>
+    <button class="btn ghost big" id="oGps">Estoy en la finca ahora (GPS)</button>
+    <details class="more"><summary>Otras formas: referencia catastral, polígono y parcela</summary>
+      <div class="grid">
+        <label class="full">Referencia catastral<input id="oRef" placeholder="14 o 20 caracteres" autocomplete="off"></label>
+        <label>Polígono<input id="oPol" type="number" inputmode="numeric"></label>
+        <label>Parcela<input id="oPar" type="number" inputmode="numeric"></label>
+        <button class="btn ghost full" id="oRefGo">Buscarla</button>
+      </div>
+    </details>
+    <p class="small">Prueba: solo está la zona de Valderrobres. La ubicación de la finca no se comparte con nadie.</p>
+  </section>
+
+  <section class="os" id="o3" hidden aria-labelledby="o3t">
+    <canvas id="oMap" aria-label="Foto aérea con las parcelas: toca la tuya"></canvas>
+    <div class="top"><button class="round" data-back="o2" aria-label="Atrás">‹</button><div class="card"><h2 id="o3t">¿Qué parcelas son tuyas?</h2><p id="oMapHint"></p></div>
+      <details class="other" id="oOther"><summary class="btn pri">¿No la encuentras?</summary>
+      <div class="omenu card"><p class="ttl">Prueba de otra forma</p><button class="btn ghost" data-way="oQ">Otra partida o pueblo</button><button class="btn ghost" data-way="oQ">Enlace o coordenadas de Google Maps</button><button class="btn ghost" data-way="oGps">Estoy en la finca (GPS)</button><button class="btn ghost" data-way="oRef">Referencia catastral o polígono</button></div></details></div>
+    <div class="zm"><button class="round" id="oZin" aria-label="Acercar">+</button><button class="round" id="oZout" aria-label="Alejar">−</button></div>
+    <div class="sheet card"><p id="oSelN"></p><div id="oChips"></div><button class="btn pri big" id="oDone" disabled>Hecho, constrúyela</button></div>
+  </section>
+
+  <section class="os" id="o4" hidden aria-live="polite">
+    <h2>Construyendo tu finca</h2>
+    <ol><li>Uniendo las parcelas</li><li>Levantando el relieve</li><li>Poniendo la foto aérea</li><li>Dibujando el límite</li></ol>
+  </section>
+
+  <section class="os card" id="o5" hidden aria-labelledby="o5t">
+    <h2 id="o5t">¿Es esta tu finca?</h2>
+    <p id="oFinca"></p>
+    <p class="small" id="oSplit" hidden>Has elegido trozos separados. En esta prueba se muestra el mayor; en la app estarán todos.</p>
+    <p class="small">Gírala y mírala. La línea naranja es el límite del Catastro. Si usáis más terreno (donde aparcáis, el acceso…), después puedes ampliarlo.</p>
+    <div class="row"><button class="btn ghost" id="oNo">Quiero ajustar el límite</button><button class="btn pri" id="oYes">Sí, es esta</button></div>
+    <button class="btn oback" id="oWrong" style="align-self:center;color:var(--mute)">No es mi finca: volver al mapa</button>
+  </section>
+</div>
+
+
+<div id="left">
+  <div id="title" class="card"><h1>La finca</h1><p>Prova 3D v10 · primera entrada · <button class="lnk" id="rstOpen">tornar a començar</button></p></div>
+  <div id="view" class="card" aria-label="Cómo miras la finca">
+    <button id="viewHead" aria-expanded="true"><span class="kicker" style="margin:0">Vista</span><i id="viewArrow">amagar</i></button><div class="vbody" style="margin-top:6px">
+    <div class="seg" role="group" aria-label="Cámara"><button class="btn" id="vDrone" aria-pressed="true" title="En perspectiva, como desde un dron">Dron</button><button class="btn" id="vTop" aria-pressed="false" title="Desde arriba, como un plano">Planta</button></div>
+    <p class="desc">Dron: en perspectiva. Planta: desde arriba, como un plano.</p>
+    <div class="seg" role="group" aria-label="Aspecte"><button class="btn" id="sFoto" aria-pressed="true" title="Foto aérea real (PNOA)">Foto</button><button class="btn" id="sMaq" aria-pressed="false" title="Colores suaves, como una maqueta">Maqueta</button><button class="btn" id="sJoc" aria-pressed="false" title="Esbozo de cómo podría verse: más de juego, con los mismos datos">Juego</button></div>
+    <p class="desc">Foto: la ortofoto real. Maqueta: colores suaves para que se vea mejor lo que dibujas.</p>
+    <label class="chk"><input type="checkbox" id="vCont"> Curvas de nivel</label>
+    <p class="desc" style="margin-bottom:0">Líneas de igual altura: una cada 2 m y más marcada cada 10 m.</p>
+  </div></div>
+  <div id="legend" class="card" aria-label="Elementos de la finca"></div>
+</div>
+
+<div id="tr">
+  <button class="round" id="north" title="Orientar al norte" aria-label="Orientar al norte"><svg viewBox="0 0 30 30" id="needle"><path d="M15 3l5 12h-10z" fill="#d8602a"/><path d="M15 27l-5-12h10z" fill="currentColor" opacity=".45"/></svg></button>
+  <button class="round" id="zin" title="Acercar" aria-label="Acercar">+</button>
+  <button class="round" id="zout" title="Alejar" aria-label="Alejar">−</button>
+  <button class="round" id="help" title="Com es fa servir" aria-label="Ajuda">?</button>
+</div>
+
+<div id="bar" class="card" role="toolbar" aria-label="Editar la finca">
+  <span class="kicker">Editar</span>
+  <button class="btn ghost" id="limit" title="Ajusta el límit de la finca">Límit</button>
+  <button class="btn ghost" id="addT" title="Dibuixa els murs: el que queda entre murs són els bancals">＋ Murs</button>
+  <button class="btn ghost" id="addP" title="Camí que aplana el terreny i fa rampa entre bancals">＋ Camí</button>
+  <button class="btn ghost" id="addM" title="Aplanar, suavitzar, pujar o baixar el terreny amb un pinzell">Modelar</button>
+  <button class="btn ghost" id="addZ" title="Zona lliure amb nom i color; es poden solapar">＋ Zona</button>
+  <button class="btn ghost" id="add" title="Parcel·la d'hort amb tanca baixa; a dins hi aniran els caballons">＋ Hort</button>
+</div>
+<div id="hint" class="card off" role="status"><span id="hintT"></span><button id="hintX" aria-label="Ocultar la ayuda">×</button></div>
+
+<!-- límit -->
+<div id="lpanel" class="panel card">
+  <h2>Límite de la finca</h2>
+  <p class="sub">Arrastra los puntos naranjas; los + añaden un punto en medio. Puedes ampliarlo para incluir el aparcamiento, el acceso o cualquier trozo que uséis. La línea blanca discontinua es el Catastro, y lo que quede fuera se verá rayado.</p>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button><button class="btn ghost sm delpt" disabled>Quitar punto</button></div>
+  <div class="stats"><div class="stat"><b id="lA">–</b><span>Superficie</span></div><div class="stat"><b id="lC">–</b><span>Catastro</span></div><div class="stat" style="grid-column:1/-1"><b id="lO">–</b><span>Fuera del Catastro (aparcamiento, acceso…)</span></div></div>
+  <button class="btn ghost" id="lReset" style="width:100%;margin-bottom:8px">Volver al límite del Catastro</button>
+  <div class="row"><button class="btn ghost" id="lCancel">Cancelar</button><button class="btn pri" id="lSave">Guardar</button></div>
+</div>
+
+<!-- bancal -->
+<div id="tpanel" class="panel card">
+  <h2 id="tTitle">Nuevo bancal</h2>
+  <p class="sub" id="tSub">Haz clic en el terreno para poner las esquinas. Ciérralo haciendo clic en el primer punto.</p>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button><button class="btn ghost sm delpt" disabled>Quitar punto</button></div>
+  <div id="tDrawRow" style="margin-bottom:8px"><p class="note">Los puntos se pegan solos a los muros y esquinas de los bancales que ya tienes.</p><button class="btn pri" id="tClose" style="width:100%">Cerrar el bancal</button></div>
+  <div id="tForm" style="display:none">
+    <label class="lbl">Nombre<input id="tName" maxlength="40"></label>
+    <div class="lbl" style="margin-top:10px">Superficie del bancal</div>
+    <div class="seg" role="group" style="margin-top:4px"><button class="btn" id="tFlat" aria-pressed="true">Llana</button><button class="btn" id="tSlope" aria-pressed="false">Inclinada</button></div>
+    <div id="tFlatBox">
+      <div class="lbl" style="margin-top:10px">Altura del muro de abajo (m)</div>
+      <div class="step"><button class="btn" data-step="wall:-0.1" aria-label="Bajar">−</button><input id="tWall" type="number" inputmode="decimal" step="0.1"><button class="btn" data-step="wall:0.1" aria-label="Subir">+</button></div>
+      <p class="note">Es el muro que da al lado de abajo. Súbelo y el bancal se levanta; bájalo y se hunde hacia el lado de arriba.</p>
+    </div>
+    <div id="tSlopeBox" style="display:none">
+      <p class="note">Como un degradado: <b>A</b> es donde empieza la pendiente y <b>B</b> donde acaba. Arrástralos en el mapa.</p>
+      <div class="lbl" style="margin-top:6px">A · altura sobre el terreno (m)</div>
+      <div class="step"><button class="btn" data-step="a:-0.1" aria-label="Bajar A">−</button><input id="tOa" type="number" inputmode="decimal" step="0.1"><button class="btn" data-step="a:0.1" aria-label="Subir A">+</button></div>
+      <div class="mini"><button class="btn" data-snap="a:ras">A ras del terreno</button><button class="btn" data-snap="a:nb">Como el bancal vecino</button></div>
+      <div class="lbl" style="margin-top:10px">B · altura sobre el terreno (m)</div>
+      <div class="step"><button class="btn" data-step="b:-0.1" aria-label="Bajar B">−</button><input id="tOb" type="number" inputmode="decimal" step="0.1"><button class="btn" data-step="b:0.1" aria-label="Subir B">+</button></div>
+      <div class="mini"><button class="btn" data-snap="b:ras">A ras del terreno</button><button class="btn" data-snap="b:nb">Como el bancal vecino</button></div>
+    </div>
+    <button class="btn ghost sm" id="tFit" style="width:100%;margin-top:10px">Ajustar al terreno</button>
+    <div class="stats">
+      <div class="stat"><b id="tsA">–</b><span>Superficie</span></div>
+      <div class="stat"><b id="tsW">–</b><span>Muro más alto</span></div>
+      <div class="stat"><b id="tsP">–</b><span>Pendiente</span></div>
+      <div class="stat"><b id="tsM">–</b><span>Tierra a mover</span></div>
+    </div>
+  </div>
+  <div class="row"><button class="btn ghost" id="tCancel">Cancelar</button><button class="btn pri" id="tSave">Guardar</button></div>
+</div>
+
+<!-- murs -->
+<div id="wpanel" class="panel card">
+  <h2>Bancales</h2>
+  <p class="sub">Dibuja las líneas donde cambia el nivel del terreno. Lo que queda entre dos líneas es un bancal.</p>
+  <ol class="steps"><li>Clic donde empieza el cambio de nivel, en el límite o en otra línea.</li><li>Clics para hacer curvas. Sigue las curvas de nivel.</li><li>Clic en el límite o en otra línea y se termina sola. Doble clic para acabar donde quieras: una línea suelta no divide el bancal, el terreno sigue natural.</li></ol>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button><button class="btn ghost sm delpt" disabled>Quitar punto</button><button class="btn ghost sm delw" disabled>Borrar línea</button></div>
+  <div class="stats"><div class="stat"><b id="wsN">–</b><span>Líneas</span></div><div class="stat"><b id="wsB">–</b><span>Bancales</span></div></div>
+  <p class="note">Después toca cada bancal para decir si es llano, inclinado o natural, y cada borde para cambiar su altura o ponerlo de piedra o talud.</p>
+  <div class="row"><button class="btn ghost" id="wCancel">Cancelar</button><button class="btn pri" id="wSave">Guardar</button></div>
+</div>
+
+<!-- modelar -->
+<div id="mpanel" class="panel card">
+  <h2>Modelar el terreno</h2>
+  <p class="sub">Arrastra por el terreno con el botón izquierdo, como un pincel. Para moverte, botón derecho o Shift.</p>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button></div>
+  <div class="seg" role="group" style="flex-wrap:wrap"><button class="btn" id="bmA" aria-pressed="true">Aplanar</button><button class="btn" id="bmS" aria-pressed="false">Suavizar</button><button class="btn" id="bmU" aria-pressed="false">Subir</button><button class="btn" id="bmD" aria-pressed="false">Bajar</button></div>
+  <p class="note" id="bmNote"></p>
+  <label class="lbl" style="margin-top:8px">Tamaño del pincel: <b id="bmRv">4</b> m<input id="bmR" type="range" min="1" max="12" step="0.5" value="4" style="width:100%"></label>
+  <label class="lbl">Fuerza: <b id="bmFv">50</b> %<input id="bmF" type="range" min="10" max="100" step="5" value="50" style="width:100%"></label>
+  <button class="btn ghost sm" id="bmClear" style="width:100%;margin-top:6px">Quitar todos los retoques</button>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn pri" id="mSave">Guardar</button></div>
+</div>
+
+<!-- zona lliure -->
+<div id="zpanel" class="panel card">
+  <h2 id="zTitle">Nueva zona</h2>
+  <p class="sub" id="zSub">Dibuja el contorno de la zona. Se pueden solapar.</p>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button><button class="btn ghost sm delpt" disabled>Quitar punto</button></div>
+  <label class="lbl">Nombre<input id="zName" maxlength="40"></label>
+  <div class="lbl" style="margin-top:10px">Color</div><div class="swatches" id="zCols"></div>
+  <div class="stats"><div class="stat"><b id="zsA">–</b><span>Superficie</span></div><div class="stat"><b id="zsN">–</b><span>Puntos</span></div></div>
+  <div class="row"><button class="btn ghost" id="zCancel">Cancelar</button><button class="btn pri" id="zSave">Guardar</button></div>
+</div>
+
+<!-- camí -->
+<div id="ppanel" class="panel card">
+  <h2 id="pTitle2">Nuevo camino</h2>
+  <p class="sub" id="pSub2">Haz clic donde empieza y donde acaba.</p>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button><button class="btn ghost sm delpt" disabled>Quitar punto</button></div>
+  <div id="pkNew" class="seg" role="group" style="margin-bottom:8px"><button class="btn" data-pk="corriol" aria-pressed="true">Sendero</button><button class="btn" data-pk="cotxe" aria-pressed="false">Coche</button><button class="btn" data-pk="escales" aria-pressed="false">Escaleras</button></div>
+  <div id="pForm" style="display:none">
+    <div class="grid">
+      <label class="full">Nombre<input id="pName" maxlength="40"></label>
+      <div class="full"><div class="lbl">Anchura (m)</div><div class="step"><button class="btn" data-step="pw:-0.1">−</button><input id="pW" type="number" inputmode="decimal" step="0.1"><button class="btn" data-step="pw:0.1">+</button></div></div>
+    </div>
+    <div class="lbl" style="margin-top:8px">Tipo de camino</div>
+    <div class="seg" role="group"><button class="btn" id="pkC" aria-pressed="true">Sendero</button><button class="btn" id="pkT" aria-pressed="false">Coche</button><button class="btn" id="pkE" aria-pressed="false">Escaleras</button></div>
+    <p class="note" id="pNote"></p>
+    <div class="stats">
+      <div class="stat"><b id="psL">–</b><span>Longitud</span></div>
+      <div class="stat"><b id="psD">–</b><span>Desnivel</span></div>
+      <div class="stat"><b id="psS">–</b><span id="psSl">Tipo</span></div>
+      <div class="stat"><b id="psG">–</b><span id="psGl">Pendiente máx.</span></div>
+    </div>
+  </div>
+  <div class="row"><button class="btn ghost" id="pCancel">Cancelar</button><button class="btn pri" id="pSave">Guardar</button></div>
+</div>
+
+<!-- zona d'hort -->
+<div id="panel" class="panel card" aria-live="polite">
+  <h2 id="bTitle">Nuevo huerto</h2>
+  <p class="sub" id="bSub">Haz clic en una esquina y después en la contraria. O escribe las medidas.</p>
+  <div class="tools"><button class="btn ghost sm undo">↶ Deshacer</button><button class="btn ghost sm redo">↷ Rehacer</button></div>
+  <div class="grid">
+    <label class="full">Nombre<input id="fName" maxlength="40"></label>
+    <label>Longitud (m)<input id="fL" type="number" inputmode="decimal" min="0.5" max="200" step="0.1"></label>
+    <label>Anchura (m)<input id="fW" type="number" inputmode="decimal" min="0.3" max="100" step="0.1"></label>
+    <label>Giro (°)<input id="fT" type="number" inputmode="decimal" step="1"></label>
+    <label style="display:none">Borde (cm)<input id="fH" type="number" inputmode="numeric" min="0" max="120" step="5" value="20"></label>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sA">–</b><span>Superficie</span></div>
+    <div class="stat"><b id="sD">–</b><span>Desnivel</span></div>
+  </div>
+  <p class="warn" id="pWarn"></p>
+  <div class="row"><button class="btn ghost" id="cancel">Cancelar</button><button class="btn pri" id="save">Guardar</button></div>
+</div>
+
+<div id="info" class="panel card"><button class="x" id="close" aria-label="Cerrar">×</button><div id="infoBody"></div></div>
+
+<div id="attr">Relieve MDT05 y ortofoto PNOA: © Instituto Geográfico Nacional (CC BY 4.0, scne.es) · Parcelas: © Dirección General del Catastro (consulta 09/12/2026)</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
