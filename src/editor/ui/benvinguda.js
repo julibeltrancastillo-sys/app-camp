@@ -9,8 +9,12 @@ export default function (E) {
   return [
     [1830, () => {
   E.closeWelcome = () => { $('welcome').hidden = true; document.body.classList.remove('welc'); };
-  $('wGo').onclick = () => { E.closeWelcome(); E.look(0); E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); };
-  $('wLater').onclick = () => { E.closeWelcome(); E.showHint('Cuando quieras, abre la guía «Construye tu primera finca». Arrastra para mover la vista.', 8000); };
+  // mensaje central con los controles (se puede volver a ver en Ayuda)
+  E.showControls = after => { let d = $('ctrlDlg'); if (!d) { d = document.createElement('div'); d.id = 'ctrlDlg'; document.body.appendChild(d); }
+    d.innerHTML = `<div class="cbox" role="dialog" aria-label="Controles"><h3>Así se maneja</h3>${E.controlsHTML()}<p class="cnote">Lo tienes siempre en «Ayuda».</p><button class="btn pri" id="ctrlOk">Entendido</button></div>`;
+    d.hidden = false; $('ctrlOk').onclick = () => { d.hidden = true; after && after(); }; };
+  $('wGo').onclick = () => { E.closeWelcome(); E.look(0); E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.showControls(); };
+  $('wLater').onclick = () => { E.closeWelcome(); E.showControls(() => E.showHint('Cuando quieras, abre la guía «Construye tu primera finca» desde «Ayuda».', 6000)); };
   // al terminar la guía (o al omitirla), pasa sola al modo juego
   E.wasFin = E.G.fin;
   E.wasOff = E.G.off;

@@ -26,6 +26,7 @@ export default function (E) {
       if (E.hDrag.moved && E.hDrag.h.set) { const g = E.groundHit(e); if (g) { E.hDrag.h.set(g.x, g.z); E.sess.changed(); } } return; }
     if (!E.sess) { E.canvas.style.cursor = ''; return; }
     if (E.mode === 'wall') { const g = E.groundHit(e); if (g) E.wallMove(g); }
+    if (E.mode === 'mline' && E.kLine && E.kLine.length) { const g = E.groundHit(e); if (g) E.previewLine([...E.kLine, [g.x, g.z]]); }   // el río y la acequia se ven estirarse hasta el cursor
     if (E.mode === 'zdraw' && E.sess.z.ring.length) { const g = E.groundHit(e); if (g) { E.cursorPt = [g.x, g.z]; E.zPrev(); } }
     if (E.mode === 'pedit' && E.sess.q) { const g = E.groundHit(e); if (g) { E.cursorPt = [g.x, g.z]; E.updPExt(); } }
     E.canvas.style.cursor = (E.mode === 'wall' && E.wcur) ? 'crosshair' : E.pickHandle(e) ? 'grab' : (E.mode === 'wall' || E.mode === 'zdraw' || E.mode === 'tdraw' || E.mode === 'pdraw' || (E.mode === 'bed' && !(E.draft && E.draft.L > 0)) ? 'crosshair' : '');
@@ -90,7 +91,7 @@ export default function (E) {
     if (E.mode === 'pickface') { const g = E.groundHit(e); const f = g && E.faces.find(p => inPoly(g.x, g.z, p.ring)); if (!f) { E.showHint('Toca dentro de un bancal.', 3000); return; }
       e._v11 = true; E.finishZone(E.newCultivo({of:f.id, ring:f.ring.map(q => [...q]), name:E.zName(f.name + ' · ' + (E.cTipo === 'herbaceos' ? 'huerto' : E.cTipo === 'lenosos' ? 'leñosos' : 'ganadería'))})); return; }
     if (!E.sess && !E.delMode) { E.setRay(e); const mh = E.ray.intersectObjects(Object.entries(E.mG).filter(([l]) => !E.HID[l]).map(a => a[1]), true)[0]; const mk = mh && E.marks.find(o => o.id === mh.object.userData.mark);
-      if (mk) { e._v11 = true; E.showMark(mk); return; } }
+      if (mk) { e._v11 = true; if (mk.shape === 'rect') E.editMark(mk); else E.showMark(mk); return; } }
     if (!E.sess && E.delMode) { const g = E.groundHit(e); const h = E.hitForDelete(e, g); e._v11 = true;
       if (h && e.pointerType === 'touch' && E.armed !== h[1]) { E.delHover(h, e); E.armed = h[1]; return; } E.armed = null;
       if (h) E.delItem(h[0], h[1]); else E.showHint('Aquí no hay nada que borrar. El límite y los bancales no se borran: para quitar un bancal, borra su línea.', 5000); }

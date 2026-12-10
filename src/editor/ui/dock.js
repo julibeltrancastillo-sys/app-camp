@@ -45,11 +45,17 @@ export default function (E) {
     $('capPop').addEventListener('pointermove', e => { if (!dr) return; const p = $('capPop'); p.style.left = Math.max(0, Math.min(innerWidth - 120, e.clientX - dr.dx)) + 'px'; p.style.top = Math.max(0, Math.min(innerHeight - 60, e.clientY - dr.dy)) + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; });
     $('capPop').addEventListener('pointerup', () => { dr = null; }); }
   document.addEventListener('pointerdown', e => { if (!document.querySelector('.pop.on')) return; if (e.target.closest('.pop, .db[data-p], #toast')) return; E.closePops(); }, true);
-  E.renderHelp = () => { const n = E.STEPS.filter(s => s.done()).length, tot = E.STEPS.length, pc = Math.round(100 * n / tot);
-    $('helpBody').innerHTML = `<div class="hsec">Guías</div><div class="hrow"><div><b>Construye tu primera finca</b><span>${n} de ${tot} · ${pc} %${E.G.fin ? ' · terminada' : ''}</span><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
-      <div class="hsec">Controles (ordenador)</div><ul class="hkeys"><li><kbd>Clic izq.</kbd> poner puntos y elegir</li><li><kbd>Clic der.</kbd> o <kbd>Esc</kbd> cancelar o salir de la herramienta</li><li><kbd>Clic der.</kbd> o <kbd>Shift</kbd>+arrastrar: girar e inclinar</li><li><kbd>Rueda</kbd> acercar y alejar</li><li><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> deshacer</li></ul>
-      <div class="hsec">Controles (móvil y tableta)</div><ul class="hkeys"><li>Toca para poner puntos y elegir</li><li>Un dedo: moverte · Dos dedos: girar, inclinar y acercar</li><li>Toca la herramienta otra vez, la × o fuera para salir</li></ul>
-      <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button>`;
+  // controles: una sola fuente para la ayuda y para el mensaje central
+  E.controlsHTML = () => `<div class="ccards">
+      <div class="cc"><b>Moverte por el mapa</b><p><kbd>Arrastrar</kbd> mover · <kbd>Clic der.</kbd> o <kbd>Shift</kbd> + arrastrar: girar e inclinar · <kbd>Rueda</kbd> acercar</p><p class="tch">Móvil: un dedo mueve · dos dedos giran, inclinan y acercan</p></div>
+      <div class="cc"><b>Poner cosas</b><p><kbd>Clic</kbd> poner un punto o un elemento · <kbd>Doble clic</kbd> terminar la línea o el contorno</p><p class="tch">Móvil: toca para poner · toca dos veces para terminar</p></div>
+      <div class="cc"><b>Cancelar y salir</b><p><kbd>Clic der.</kbd> o <kbd>Esc</kbd> cancelar lo que estás haciendo · <kbd>×</kbd> cierra la herramienta</p><p class="tch">Móvil: la × o toca fuera</p></div>
+      <div class="cc"><b>Corregir</b><p><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd> deshacer · botón Deshacer / Rehacer abajo · arrastra los puntos naranjas para ajustar</p></div></div>`;
+  E.renderHelp = () => { const n = E.REQ().filter(E.resolved).length, tot = E.REQ().length, pc = Math.round(100 * n / tot);
+    $('helpBody').innerHTML = `<details class="hd" open><summary>Guía «Construye tu primera finca»</summary><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %${E.G.fin ? ' · terminada' : ''}</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
+        <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button></details>
+      <details class="hd"><summary>Controles</summary>${E.controlsHTML()}</details>
+      <details class="hd"><summary>Qué hace cada botón</summary><ul class="hkeys"><li><b>Terreno</b>: límite de la finca, bancales (cambios de nivel), caminos y modelado.</li><li><b>Zonas</b>: cultivos, árboles, lugares y agua.</li><li><b>Borrar</b>: toca un elemento para quitarlo.</li><li><b>Capas</b>: qué se ve, con filtros y lista de todo.</li><li><b>Vista</b>: mostrar u ocultar la información en pantalla.</li><li><b>Ajustes</b>: copias, exportar y empezar de cero.</li><li><b>Satélite / Juego</b>: foto real o dibujo de juego.</li><li><b>Editar / Guardar</b>: Guardar bloquea la edición para consultar sin tocar nada.</li></ul></details>`;
     $('hGuide').onclick = () => { E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); };
     $('hTut').onclick = () => { E.G.off = false; E.G.min = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); }; };
   $('ajTut').onclick = () => { E.G.off = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); };

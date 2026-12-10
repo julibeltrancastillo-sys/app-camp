@@ -22,7 +22,11 @@ export default function (E) {
     {n:7, sec:'Zonas', t:'Lugares', m:'z', st:7, done:() => E.marks.some(m => m.cat === 'lugar'),
       why:'La casa, la caseta, el aparcamiento, la bomba de agua, el compost…', how:['Zonas › Lugar', 'Escribe qué es', 'Toca dónde está']},
     {n:8, sec:'Zonas', t:'Agua', m:'z', st:8, done:() => E.marks.some(m => m.cat === 'agua') || E.zones.some(z => z.kind === 'agua'),
-      why:'La acequia, el depósito, la balsa. El riego vendrá después, dentro de cada cultivo.', how:['Zonas › Agua', 'Elige qué es', 'Dibuja la línea o toca dónde está']}];
+      why:'La acequia, el depósito, la balsa. El riego vendrá después, dentro de cada cultivo.', how:['Zonas › Agua', 'Elige qué es', 'Dibuja la línea o toca dónde está']},
+    {n:9, sec:'Zonas', t:'Retocar el terreno', m:'t', st:4, opt:true, done:() => E.G.ok.includes(9), ok:'Ya está bien así',
+      why:'Opcional: si el suelo de algún bancal o zona no queda bien, aquí lo perfilas con el pincel (aplanar, suavizar, subir o bajar).', how:['Terreno › Modelar', 'Elige pincel y pinta sobre el bancal', 'Hecho']}];
+  E.REQ = () => E.STEPS.filter(s => !s.opt);
+  E.resolved = s => s.done() || E.G.skip.includes(s.n);   // un paso saltado también deja acabar la guía
   E.curStep = () => E.STEPS.find(s => !s.done() && !E.G.skip.includes(s.n)) || null;
   E.openStep = null;
   // la guía se actualiza cada vez que cambia algo (renderLegend se llama tras cada cambio)
@@ -49,9 +53,9 @@ export default function (E) {
   function renderGuide() {
     const el = $('guide'); document.body.classList.toggle('guideoff', E.G.off);
     if (E.G.off) { const nm = load('finca3d.v13.nombre', ''); el.innerHTML = nm ? `<div class="fName">${E.esc(nm)}</div>` : ''; return; }
-    const cur = E.curStep(), nd = E.STEPS.filter(s => s.done()).length; if (E.openStep == null && cur) E.openStep = cur.n;
+    const cur = E.curStep(), nd = E.REQ().filter(E.resolved).length; if (E.openStep == null && cur) E.openStep = cur.n;
     const isMin = E.G.min ?? true; el.classList.toggle('min', isMin);
-    let h = `<button class="ghd" id="gHd" aria-expanded="${!isMin}"><b>Construye tu primera finca</b><span>${nd} de ${E.STEPS.length}</span><i class="gmin">${isMin ? '▾' : '▴'}</i></button><button class="gX" id="gX" aria-label="Cerrar la guía" title="Cerrar la guía">×</button><div class="gbar"><i style="width:${nd/E.STEPS.length*100}%"></i></div>${isMin ? '' : '<p class="gtip">Usa la foto satélite como guía: lo que queda es el dibujo. Aproximado es suficiente.</p>'}`
+    let h = `<button class="ghd" id="gHd" aria-expanded="${!isMin}"><b>Construye tu primera finca</b><span>${nd} de ${E.REQ().length}</span><i class="gmin">${isMin ? '▾' : '▴'}</i></button><button class="gX" id="gX" aria-label="Cerrar la guía" title="Cerrar la guía">×</button><div class="gbar"><i style="width:${nd/E.REQ().length*100}%"></i></div>${isMin ? '' : '<p class="gtip">Usa la foto satélite como guía: lo que queda es el dibujo. Aproximado es suficiente.</p>'}`
       + (isMin && cur ? `<div class="gnow"><span>Ahora: <b>${E.STEPS.indexOf(cur) + 1}. ${cur.t}</b><small>${cur.why}</small></span><button class="btn pri sm gg" data-n="${cur.n}">Enséñame</button><button class="btn ghost sm gnx" data-n="${cur.n}" title="Pasar al siguiente paso">Siguiente ›</button></div>` : '') + `<div class="gl">`;
     let sec = '';
     E.STEPS.forEach((s, ix) => { if (s.sec !== sec) { sec = s.sec; h += `<div class="gsec">${s.n === 1 ? '1 · Terreno' : '2 · Zonas'}</div>`; }
@@ -59,7 +63,7 @@ export default function (E) {
       h += `<div class="gm${d ? ' done' : ''}${now ? ' now' : ''}${op ? ' open' : ''}"><button class="gh" data-n="${s.n}" aria-expanded="${op}"><span class="st"></span><b>${ix + 1}. ${s.t}</b><small>${d ? 'Hecho' : sk ? 'Pendiente' : now ? 'Ahora' : s.opt ? 'Opcional' : ''}</small></button>
         <div class="gb"><p class="why">${s.why}</p><p class="how">${s.how.join(' <span>›</span> ')}</p>${s.more ? `<details class="more2"><summary>Más info</summary><p class="ex">${s.more}</p></details>` : ''}
         <div class="row"><button class="btn pri gg" data-n="${s.n}">${d ? 'Hacer otro' : 'Enséñame'}</button>${!d ? `<button class="btn ghost gs" data-n="${s.n}">${s.ok || (sk ? 'Volver a este paso' : 'Saltar')}</button>` : ''}</div></div></div>`; });
-    const allDone = E.STEPS.every(s => s.done());
+    const allDone = E.REQ().every(E.resolved);
     setTimeout(() => { const x = $('gX'); if (x) x.onclick = () => { E.G.off = true; E.coach = null; E.renderCoach(); E.saveG(); E.renderGuide(); E.showHint('Guía cerrada. La vuelves a abrir con «Ayuda».', 4000); }; }, 0);
     h += `</div>${allDone && !E.G.fin ? '<div class="gfin"><b>¿Has acabado con tu finca?</b><span>Podrás retocarla más adelante.</span><button class="btn pri" id="gFin">Sí, he terminado</button></div>' : ''}${E.G.fin ? '<span id="gOff" hidden></span>' : '<button class="skipT" id="gOff">Omitir tutorial <span>(no recomendado si es tu primera vez)</span></button>'}`;
     el.innerHTML = h;

@@ -77,7 +77,7 @@ export default function (E) {
       <div class="zlist" id="zlist"></div>
       ${E.faces.length > 1 ? '<button class="link sm" id="kDelB">Quitar este bancal</button>' : ''}`;
     $('kEd').onclick = () => E.openBedEd();
-    { const zs = E.zones.filter(z => z.of === t.id || (z.ring && !z.allFinca && inPoly(...centroid(z.ring), t.ring))), TN = {herbaceos:'Herbáceos', lenosos:'Leñosos', ganaderia:'Ganadería'};
+    { const zs = E.zones.filter(z => z.kind !== 'agua' && (z.of === t.id || (z.allFinca ? E.faces.length <= 1 : (z.ring && z.ring.length > 2 && inPoly(...E.interiorPt(z.ring), t.ring))))), TN = {herbaceos:'Herbáceos', lenosos:'Leñosos', ganaderia:'Ganadería'};
       const kinds = [...new Set(zs.map(z => z.tipo || 'otras'))], f = kinds.includes(E.zlF) ? E.zlF : 'todas';
       const shown = zs.filter(z => f === 'todas' || (z.tipo || 'otras') === f);
       $('zlist').innerHTML = zs.length ? `<div class="lbl">Zonas en este bancal (${zs.length})</div>` + (kinds.length > 1 ? `<div class="lchips">${['todas', ...kinds].map(k => `<button class="fchip" data-zf="${k}" aria-pressed="${f === k}">${k === 'todas' ? 'Todas' : TN[k] || 'Otras'}</button>`).join('')}</div>` : '')
