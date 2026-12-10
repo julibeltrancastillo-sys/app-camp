@@ -11,7 +11,7 @@ export default function (E) {
   E.closeWelcome = () => { $('welcome').hidden = true; document.body.classList.remove('welc'); };
   // mensaje central con los controles (se puede volver a ver en Ayuda)
   E.showControls = after => { let d = $('ctrlDlg'); if (!d) { d = document.createElement('div'); d.id = 'ctrlDlg'; document.body.appendChild(d); }
-    d.innerHTML = `<div class="cbox" role="dialog" aria-label="Controles"><button class="pX2" id="ctrlX" aria-label="Cerrar" title="Cerrar">×</button><h3>Controles</h3>${E.controlsHTML()}<h4>Qué hace cada botón</h4>${E.buttonsHTML()}<p class="cnote">Lo tienes siempre en «Ayuda».</p><button class="btn pri" id="ctrlOk">Entendido</button></div>`;
+    d.innerHTML = `<div class="cbox" role="dialog" aria-label="Controles"><button class="pX2" id="ctrlX" aria-label="Cerrar" title="Cerrar">×</button><h3>Controles</h3>${E.controlsHTML()}<h4>Botones de abajo</h4>${E.buttonsHTML()}<button class="btn pri" id="ctrlOk">Entendido</button></div>`;
     d.hidden = false; const close = () => { if (d.hidden) return; d.hidden = true; after && after(); };
     $('ctrlOk').onclick = close; $('ctrlX').onclick = close; d.onclick = e => { if (e.target === d) close(); }; };
   $('wGo').onclick = () => { E.closeWelcome(); E.look(0); E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.showControls(); };

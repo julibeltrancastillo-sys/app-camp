@@ -125,7 +125,7 @@ export default function (E) {
   }
 
   // ---- en las herramientas de Zonas, todo lo que se puede mover lleva su ✥ (menos lo que es «todo un bancal» o «toda la finca»)
-  function moveHandles() { if (!E.sess || !E.sess.light || !['cpick', 'mark', 'apick', 'mline'].includes(E.mode) || E.QD.pts.length || (E.kLine && E.kLine.length)) return;
+  function moveHandles() { if (!E.sess || !E.sess.light || !['cpick', 'pickface', 'mark', 'apick', 'mline'].includes(E.mode) || E.QD.pts.length || (E.kLine && E.kLine.length)) return;
     E.marks.forEach(m => { if (E.HID[E.CATL[m.cat]]) return; const cen = () => m.shape === 'rect' ? centroid(m.pts) : m.pts.length > 1 ? m.pts[Math.floor(m.pts.length/2)] : m.pts[0];
       E.addHandle('mv', cen, (x, z) => { const c = cen(), dx = x - c[0], dz = z - c[1]; m.pts = m.pts.map(q => [q[0] + dx, q[1] + dz]); E.buildMark(m); }); });
     if (!E.HID.z) E.zones.forEach(z => { if (z.of || z.allFinca || z.ring.length < 3) return; const cen = () => E.interiorPt(z.ring);
