@@ -1,6 +1,6 @@
 # Estat del projecte
 
-_Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi registra la feina cada setmana)._
+_Actualitzat: 11/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi registra la feina cada setmana)._
 
 ## Fet
 - **Migració del prototip v13.5 al repo** (TypeScript + Vite + Three.js r170). Mateix aspecte i mateixos fluxos.
@@ -14,6 +14,8 @@ _Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 - Privacitat: les dades reals de la finca (relleu, foto, parcel·les i partides) són fora del repo (`public/data/` a `.gitignore`).
 
 - **Usabilitat de l'editor (PR 3, tandes 1–D, 10/12):** × i clic-fora als desplegables, Capas amb filtres i seccions plegables, Ayuda per apartats i missatge central de controls, fitxes de bancal/lloc, panell flotant «Editar suelo y muros», murs només tancats, modes clar/fosc corregits, guia que deixa acabar saltant passos (+ pas opcional «Retocar el terreno»), casa editable amb un clic, riu/síquia visibles mentre s'estiren. Detall a `guia-prova/notes-juli-10-12.md` (fora del repo).
+
+- **Tandes E i F (PR 4, 11/12):** síquia/riu amb botó «Terminar», planta individual (herbacis), talud per defecte als bancals nous, pop-up de murs la 1a vegada (i a Ayuda), controls a pantalla gran, ✥ per secció (cultiu / lloc / aigua) i per moure una zona sencera, noms que segueixen l'element en moure'l, Ayuda plegada.
 
 ## Errors coneguts del prototip
 | # | Error | Estat |
@@ -40,6 +42,13 @@ _Actualitzat: 10/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 3. Errors 1–5: provar-los en un navegador real (Mac del pare, Android de la Juli, iPhone).
 4. Millores ja demanades (de `prova-3d/pendents-migracio.md`): escales, Kily i animació final (part 2), dibuixos dels llocs, vores de bancal clicables en tàctil, mòbil, accessibilitat.
 5. Gestió de l'hort al mode «Guardar» (el bloc següent cap a la fita 1).
+
+## Pendent (11/12, per ordre de valor)
+1. **Murs/talús amb desnivells grans** (talls i «variacions rares»): causa probable a `terreny/fi.js` (talús només 7 m i bancals que es retallen entre ells). Patch sense verificar a `recerca/talud-proposta.diff` (fora del repo). Cal un cas de prova controlat.
+2. Benvinguda nova, nom de finca gran i editable, missatge «ara comença la gestió».
+3. Mode Juego net (sense flors ni arbrets dins el límit).
+4. Camí, escales, animació final, pins i colors de la guia. Backlog: vídeo/Kily, finca sense Catastro, enllaç Google Maps, «Entrar al huerto».
+5. No provat en mòbil.
 
 ## Propera tasca
 Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què falla. Després, començar a partir l'editor (pendent 1) o la gestió de l'hort, segons el que digui la prova.
