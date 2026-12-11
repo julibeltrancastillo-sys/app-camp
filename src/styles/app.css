@@ -404,3 +404,6 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 #gestDlg .pX2{position:absolute;top:12px;right:12px;z-index:2}
 @media(max-width:700px){.gcols{grid-template-columns:1fr}.gmap{height:150px}#modeGest{padding:0 10px!important}}
 @media(max-width:760px){body #modeT{left:8px;right:8px;top:auto;bottom:104px;justify-content:center}body #modeT .btn{padding:0 8px!important;font-size:13px;flex:1;min-height:40px}}
+
+#gestCta{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;border-radius:999px;background:var(--card);box-shadow:0 10px 34px rgba(0,0,0,.3)}#gestCta[hidden]{display:none}
+#gestCta .btn{min-height:46px;padding:0 22px;font-size:16px;border-radius:999px;animation:gpulse 2.4s ease-in-out infinite}@keyframes gpulse{50%{box-shadow:0 0 0 7px rgba(216,96,42,.22)}}

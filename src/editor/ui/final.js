@@ -26,7 +26,10 @@ export default function (E) {
 
   // ---- animación final: todo brota desde el suelo, salen flores y la cámara da una vuelta a la finca
   function celebrate(name) {
-    const done = () => E.showToast(`«${name}» guardada. Ahora empieza la gestión: lo que se hace en cada bancal, mes a mes. Puedes volver a editar la finca cuando quieras.`);
+    const cta = () => { let b = $('gestCta'); if (!b) { b = document.createElement('div'); b.id = 'gestCta'; document.body.appendChild(b); }
+      b.innerHTML = '<button class="btn pri" id="gestGo">Empieza a gestionar ya</button><button class="pX2" id="gestNo" aria-label="Cerrar" title="Cerrar">×</button>'; b.hidden = false;
+      $('gestGo').onclick = () => { b.hidden = true; $('modeGest').click(); }; $('gestNo').onclick = () => { b.hidden = true; }; };
+    const done = () => { cta(); E.showToast(`«${name}» guardada. Ahora empieza la gestión: lo que se hace en cada bancal, mes a mes. Puedes volver a editar la finca cuando quieras.`); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { E.flyTo(E.dronePose(), 1); done(); return; }
     const fc = centroid(E.fincaRing), R0 = Math.max(20, ...E.fincaRing.map(([x, z]) => Math.hypot(x - fc[0], z - fc[1]))), yC = E.heightAt(fc[0], fc[1]);
     // qué brota, por fases: primero los espacios (zonas de cultivo y agua, una a una), luego edificios, árboles y lo demás

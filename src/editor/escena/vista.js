@@ -14,8 +14,8 @@ export default function (E) {
   // ---- pell «Juego» (esbós): mateixes dades, un altre aspecte
   E.gameTrees = null;
   E.segD2 = (x, z, P) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) d = Math.min(d, E.segD(x, z, P[i], P[i+1])[0]); return d; };
-  // si se ha editado el límite, dentro ya no hay árboles de adorno
-  E.treeBlocked = (x, z) => (E.limitEdited && inPoly(x, z, E.fincaRing)) || E.zones.some(o => (o.kind === 'agua' || o.tipo === 'herbaceos' || o.tipo === 'ganaderia') && inPoly(x, z, o.ring))
+  // dentro del límite de la finca no hay árboles de adorno (solo los que pone el usuario)
+  E.treeBlocked = (x, z) => inPoly(x, z, E.fincaRing) || E.zones.some(o => (o.kind === 'agua' || o.tipo === 'herbaceos' || o.tipo === 'ganaderia') && inPoly(x, z, o.ring))
     || E.beds.some(b => Math.abs(x - b.x) < b.L/2 + 1.5 && Math.abs(z - b.z) < b.L/2 + 1.5)
     || E.paths.some(q => E.segD2(x, z, q.pts) < (q.w || 1.2)/2 + 1.2) || E.walls.some(w => E.segD2(x, z, w.pts) < 1.2)
     || E.marks.some(m => m.shape === 'rect' ? inPoly(x, z, m.pts) || E.segD2(x, z, [...m.pts, m.pts[0]]) < 1.5 : m.pts.length > 1 ? E.segD2(x, z, m.pts) < 1.5 : Math.hypot(x - m.pts[0][0], z - m.pts[0][1]) < 2.5);
