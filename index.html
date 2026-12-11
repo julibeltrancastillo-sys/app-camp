@@ -20,22 +20,39 @@
 </div></div>
 <div id="onb" hidden>
   <section class="os" id="o1" aria-labelledby="o1t">
-    <svg class="hero" viewBox="0 0 480 270" role="img" aria-label="Bancales de piedra seca con un olivo">
-      <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd7e6"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient>
-      <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c3a0"/><stop offset="1" stop-color="#a8885f"/></linearGradient></defs>
-      <rect width="480" height="270" fill="url(#gs)"/>
-      <circle cx="390" cy="62" r="26" fill="#ffe7a8"/>
-      <path d="M0 120 C80 96 150 104 220 92 S380 70 480 86 V270 H0z" fill="#b9b08a" opacity=".55"/>
-      <g id="terr"><path d="M0 150 L480 128 V150 L0 172z" fill="#9aa86a"/><path d="M0 172 L480 150 V166 L0 190z" fill="url(#gw)"/></g>
-      <use href="#terr" transform="translate(0 40)"/><use href="#terr" transform="translate(0 80)"/>
-      <path d="M0 270 V230 L480 208 V270z" fill="#8c9b5c"/>
-      <g fill="#7c6a4f"><rect x="118" y="112" width="6" height="34" rx="2"/><rect x="318" y="146" width="6" height="30" rx="2"/></g>
-      <g fill="#6f8a4c"><ellipse cx="121" cy="104" rx="30" ry="18"/><ellipse cx="106" cy="112" rx="16" ry="10"/><ellipse cx="321" cy="140" rx="24" ry="14"/></g>
-      <g fill="#d8602a"><path d="M232 182 l10 -18 l10 18z"/></g>
-      <g stroke="#fff" stroke-width="2" stroke-dasharray="6 5" fill="none" opacity=".9"><path d="M60 200 L420 176 L436 236 L52 256z"/></g>
+    <svg class="hero" viewBox="0 0 480 280" role="img" aria-label="Una finca en bancales con una casa, árboles, un camino y una balsa de agua">
+      <defs>
+        <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc7e0"/><stop offset=".7" stop-color="#e9efe0"/><stop offset="1" stop-color="#f6e7c8"/></linearGradient>
+        <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb48a"/><stop offset="1" stop-color="#957650"/></linearGradient>
+        <linearGradient id="gh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fa56b"/><stop offset="1" stop-color="#b3b97f"/></linearGradient>
+      </defs>
+      <rect width="480" height="280" fill="url(#gs)"/>
+      <circle cx="400" cy="56" r="24" fill="#ffe7a8"/><ellipse cx="400" cy="56" rx="40" ry="40" fill="#ffe7a8" opacity=".25"/>
+      <path d="M0 132 C70 100 140 112 210 96 S360 74 480 92 V280 H0z" fill="url(#gh)" opacity=".6"/>
+      <path d="M0 150 C90 128 170 138 250 124 S400 108 480 118 V280 H0z" fill="#9fb06c"/>
+      <!-- bancales con muro de piedra -->
+      <path d="M0 170 L480 146 V164 L0 190z" fill="#a6b872"/><path d="M0 190 L480 164 V184 L0 210z" fill="url(#gw)"/>
+      <path d="M0 210 L480 184 V204 L0 232z" fill="#b6c47c"/><path d="M0 232 L480 204 V226 L0 256z" fill="url(#gw)"/>
+      <path d="M0 256 L480 226 V280 H0z" fill="#8fa561"/>
+      <!-- huerto con surcos -->
+      <g stroke="#7d9650" stroke-width="2" opacity=".8"><path d="M300 176 L396 166"/><path d="M300 182 L396 172"/><path d="M300 188 L396 178"/></g>
+      <path d="M296 174 L400 163 L400 181 L296 193z" fill="#d9a43a" opacity=".55"/>
+      <!-- camino -->
+      <path d="M206 232 C230 220 236 208 250 196 S278 176 286 168" stroke="#e8d9b6" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <!-- balsa de agua -->
+      <ellipse cx="86" cy="222" rx="40" ry="11" fill="#6fb0d6"/><ellipse cx="80" cy="220" rx="22" ry="5" fill="#a8d4ea" opacity=".7"/>
+      <!-- casa -->
+      <g><rect x="170" y="150" width="58" height="30" fill="#efe3cc"/><path d="M164 152 L199 128 L234 152z" fill="#d8602a"/><rect x="194" y="162" width="10" height="18" fill="#8a5a3a"/><rect x="176" y="158" width="10" height="9" fill="#7fb6d6"/><rect x="212" y="158" width="10" height="9" fill="#7fb6d6"/></g>
+      <!-- árboles -->
+      <g fill="#7c6a4f"><rect x="62" y="150" width="6" height="22" rx="2"/><rect x="118" y="158" width="6" height="20" rx="2"/><rect x="418" y="140" width="6" height="22" rx="2"/><rect x="352" y="206" width="6" height="22" rx="2"/></g>
+      <g fill="#5f8a3e"><path d="M65 120 l22 36 h-44z"/><path d="M121 130 l20 32 h-40z"/><path d="M421 112 l22 36 h-44z"/></g>
+      <g fill="#6f9a45"><ellipse cx="355" cy="198" rx="22" ry="16"/></g>
+      <!-- etiqueta tipo panel -->
+      <g><rect x="294" y="132" width="124" height="26" rx="13" fill="#fffaf0" opacity=".96"/><circle cx="313" cy="145" r="5" fill="#d8602a"/><text x="324" y="149" font-family="Figtree,sans-serif" font-size="12" font-weight="700" fill="#22281f">Huerto · 120 m²</text></g>
     </svg>
-    <h1 id="o1t">Tu finca, en 3D</h1>
-    <p class="lead">En un par de minutos la verás como desde un dron, con el relieve y los límites reales. No hace falta cuenta ni contraseña.</p>
+    <h1 id="o1t">Tu finca digital</h1>
+    <p class="lead">Dibújala como en un juego, sobre el terreno real, y llévala al día: bancales, cultivos, árboles y agua en un mismo sitio.</p>
+    <ul class="ochips"><li>Terreno y límites reales</li><li>Se dibuja en minutos</li><li>Sin cuenta</li></ul>
     <button class="btn pri big" id="oStart" data-focus>Empezar</button>
   </section>
 

@@ -368,3 +368,8 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 .crow kbd{background:var(--chip);color:var(--ink);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600}
 .cbl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 12px}.cbl div{display:flex;flex-direction:column;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}.cbl b{font-size:13.5px;color:var(--ink)}.cbl span{color:var(--mute)}
 @media(max-width:560px){.cgrid,.cbl{grid-template-columns:1fr}}
+
+/* benvinguda */
+.obrand{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin:4px 0 -6px}
+.ochips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ochips li{font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--chip);color:var(--ink)}
