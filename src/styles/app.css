@@ -110,6 +110,7 @@ body.onb #left,body.onb #tr,body.onb #bar,body.onb #hint,body.onb .lab{display:n
 details.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--mute)}
 details.more .grid{margin-top:4px}
 .oback{align-self:flex-start;min-height:44px;padding:0 12px 0 6px}
+.heroimg{aspect-ratio:16/9;object-fit:cover;filter:saturate(1.05) contrast(1.03)}
 .hero{width:100%;height:auto;border-radius:22px;display:block;box-shadow:0 18px 40px rgba(40,30,15,.18)}
 .small{font-size:13.5px;color:var(--mute);margin:0}
 #o3{position:fixed;inset:0;width:auto;margin:0;padding:0;gap:0}
