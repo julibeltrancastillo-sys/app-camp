@@ -88,5 +88,5 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 
 
 ## 11/12 (nit) · Full de ruta fins a l'app completa validat (pendent d'aprovació)
-- Revisió crítica del recorregut 4 etapes fins al 31/12/2027: [FULL-DE-RUTA.md](FULL-DE-RUTA.md). Veredicte: ordre i ritme correctes, 4 forats amb ajust proposat (**pendents d'aprovació de la Juli**): (1) «any contra any» i «fa un any avui» necessiten l'històric 2025-26; (2) balanç de collita a revisar el 31/01/2028; (3) descobrir l'hort ja al gener; (4) treure les oliveres del sogre i fer opcional/mínima la lupa 3D.
+- Revisió crítica del recorregut 4 etapes fins al 31/12/2027: [FULL-DE-RUTA.md](FULL-DE-RUTA.md). Veredicte: ordre i ritme correctes, 4 forats amb ajust proposat (**pendents d'aprovació de la Juli**): (1) «any contra any» i «fa un any avui» necessiten l'històric 2025-26; (2) balanç de collita a revisar el 31/01/2028; (3) descobrir l'hort ja al gener; (4) fer opcional/mínima la lupa 3D (les oliveres del sogre queden fora, decidit per la Juli).
 - A verificar: Hostinger Node.js/MySQL, persistència a l'iPhone, renovació Hostinger 17/11/2027, crèdits de Claude, i que el pare vulgui apuntar al mòbil.
