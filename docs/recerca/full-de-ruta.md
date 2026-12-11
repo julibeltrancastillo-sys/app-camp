@@ -1,6 +1,8 @@
 # Full de ruta: de l'editor a la publicació per a tothom
 _11/12/2026 · Proposta (pendent d'aprovació de la Juli). Dates realistes amb 5-10 h/setmana de la Juli. Les dates més llunyanes són orientatives: es revisen a cada fita amb un pre-mortem._
 
+**Objectiu (Juli, 11/12/2026):** més que publicar-la, que sigui **operativa i «completa» per a la família**. Per tant, la meta és l'**etapa 4 (31/12/2027)**. Les etapes 5-7 queden com a opcionals («si algun dia»), i mentre l'app sigui només per a la família no calen textos legals, llicències de pagament ni un servidor gran.
+
 **Principi:** cada etapa ha de ser útil de veritat abans de passar a la següent. L'ordre és el de les instruccions: crear → gestionar → analitzar → compartir. Hi ha un pas nou abans de publicar: **obrir a altres persones**.
 
 | # | Etapa | Data objectiu | Qui la fa servir | Què ha de ser cert per passar a la següent |
@@ -8,7 +10,7 @@ _11/12/2026 · Proposta (pendent d'aprovació de la Juli). Dates realistes amb 5
 | 0 | **Crear la finca** (editor 3D) | Fet (11/12/2026) | Pare, Juli, testers | La finca real dibuixada. ✓ |
 | 1 | **Oliveres** · diari al mòbil, fitxes, clima, balanç del cicle, servidor | **28/02/2027** | Pare i parella | 4 setmanes seguides de registres reals; còpia restaurada |
 | 2 | **Hort** · bancals, cultius per família, rotació, planificador (el tria el pare), temps | **31/05/2027** | Pare | La temporada de primavera planificada i registrada a l'app, no a l'Excel |
-| 3 | **Tota la finca** · vinya, ametllers, fruiters, arbres i plantes individuals, reg i aigua, lupa 3D amb cavallons | **30/09/2027** | Pare | Tots els cultius de la finca a l'app |
+| 3 | **Tota la finca** · vinya, ametllers, fruiters, arbres i plantes individuals, reg i aigua, lupa 3D amb cavallons, **les oliveres del sogre** (una altra finca o un altre espai, per aclarir) | **30/09/2027** | Pare | Tots els cultius de la finca a l'app |
 | 4 | **Analitzar i tancar el primer any** · comparador (any contra any, zona contra zona), resum de temporada, «fa un any avui», primer cicle complet d'oliveres amb el balanç real (collita de novembre) | **31/12/2027** | Pare | Respon sol «quan vaig podar?», «quin rendiment vaig tenir?» i «què va funcionar?» |
 | 5 | **Beta privada** · 5-10 persones de confiança (el sogre, coneguts): diverses finques i usuaris, entrada sense ajuda, finca sense Catastro, català i castellà, privacitat (RGPD), més mòbils | **31/03/2028** | 5-10 testers | Algú crea la seva finca i registra un mes **sense ajuda nostra** |
 | 6 | **Compartir i comunitat** · idees d'altres finques (estil TradingView), «Copiar a la meva finca», mai la ubicació | **30/06/2028** | Testers | Les idees compartides es fan servir |
