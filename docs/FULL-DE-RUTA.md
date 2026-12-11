@@ -40,7 +40,7 @@ Cicle de cada etapa: descobrir → dissenyar (maqueta) → decidir (ADR si cal) 
 - **Mesura de l'èxit:** per etapa, un número (p. ex. registres setmanals del pare) revisat cada setmana.
 
 ## SABUT / SUPOSAT / A VERIFICAR
-**SABUT** (del projecte): fita 1 el 28/02/2027; el pare vol començar per oliveres i és al Mac, la parella a l'iPhone; la finca té bona cobertura (Starlink); editor 3D acabat al PR #4; el pare registra al PC i el mòbil és per a fotos (nota de memòria) **però** el recorregut posa el diari al mòbil: **cal confirmar-ho amb el pare** (és el supòsit més important).
+**SABUT** (del projecte): fita 1 el 28/02/2027; el pare vol començar per oliveres i és al Mac, la parella a l'iPhone; la finca té bona cobertura (Starlink); editor 3D acabat al PR #4; **el mòbil és la cara principal** (apuntar al camp i consultar), i el PC és opcional per a més vista (Juli, 11/12; com TradingView). Una nota anterior deia que el pare apuntaria al PC: encara convé **confirmar-ho amb ell a la trucada**.
 **SUPOSAT** (sense font aquí): capacitat de 5-10 h/setmana constant (agost i feina d'arquitecta poden baixar-la); que el pare aguanti l'ús setmanal a l'hivern i, sobretot, **durant la collita (nov-des)**, quan té menys temps; que el cicle de l'olivera a la zona és poda gener-març, floració maig, collita nov-des.
 **A VERIFICAR**
 1. Límits reals de l'API Node.js + MySQL al Hostinger Business de la Juli (prova d'1 dia; pla B PocketBase en VPS).
