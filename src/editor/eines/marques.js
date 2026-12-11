@@ -111,7 +111,7 @@ export default function (E) {
     E.kCat = cat; E.kType = type || ''; E.kLine = line ? [] : null;
     $('kTitle').textContent = cat === 'arbol' ? (E.kPlant ? 'Planta individual' : 'Árbol importante') : cat === 'agua' ? (line ? 'Acequia' : type || 'Punto de agua') : 'Nuevo lugar';
     $('kSub').textContent = cat === 'arbol' && E.kPlant ? 'Una planta que quieres seguir por separado: la tomatera del invernadero, el romero de la entrada. Para muchas plantas juntas, mejor una zona de cultivo.' : cat === 'arbol' ? 'Algunos árboles merecen su propia ficha: la higuera vieja, el nogal de la entrada. Si son muchos en filas, mejor una zona de cultivo de leñosos.' : cat === 'agua' ? 'Se guardará como agua de la finca.' : 'Lo que te ayuda a orientarte o necesita mantenimiento: la casa, la caseta, la bomba de agua…';
-    $('kQ').value = E.kType; $('kQ').placeholder = cat === 'arbol' ? (E.kPlant ? 'Planta (tomatera, romero…)' : 'Especie (olivo, higuera…)') : '¿Qué quieres marcar?';
+    $('kQ').value = E.kType; $('kQ').placeholder = cat === 'arbol' ? (E.kPlant ? 'Planta (tomatera, romero…)' : 'Especie (olivo, higuera…)') : 'Escribe o elige: casa, compost, pozo…';
     $('kQ').parentElement.style.display = cat === 'agua' && type ? 'none' : '';
     $('kNote').textContent = E.kType ? (line ? 'Clic en el mapa para ir poniendo puntos · Doble clic para terminar y empezar otra.' : 'Toca en el mapa dónde está. Puedes poner varios seguidos.') : 'Escribe o elige de la lista y después toca en el mapa.';
     $('kWr').hidden = type !== 'Río'; $('kDone').hidden = !line;

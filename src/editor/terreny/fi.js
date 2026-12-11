@@ -45,7 +45,7 @@ export default function (E) {
   E.beds.forEach(E.renderBed);
   E.paths.forEach(q => E.buildPath(q));
   E.buildBoundary();
-  E.refreshAll = () => { if (E.FG) E.recomputeFine(); E.drawMask(); E.terraces.forEach(E.buildTerrace); E.zones.forEach(E.buildZone); E.beds.forEach(E.renderBed); E.paths.forEach(q => E.buildPath(q)); E.buildBoundary(); E.renderLegend(); };
+  E.refreshAll = () => { E.talVer++; if (E.FG) E.recomputeFine(); E.drawMask(); E.terraces.forEach(E.buildTerrace); E.zones.forEach(E.buildZone); E.beds.forEach(E.renderBed); E.paths.forEach(q => E.buildPath(q)); E.buildBoundary(); E.renderLegend(); };
     }],
   ];
 
@@ -109,7 +109,7 @@ export default function (E) {
         else if (i > 0 && j > 0 && i < G.nx - 1 && j < G.nz - 1) { const av = (F[k-1] + F[k+1] + F[k-G.nx] + F[k+G.nx] + F[k-G.nx-1] + F[k-G.nx+1] + F[k+G.nx-1] + F[k+G.nx+1])/8; F[k] += (av - F[k])*w; } } }); }
 
   function recomputeFine() {
-    if (!E.FG) return; const T0 = performance.now(); const G = E.FG, {nx, nz, cs, x0, z0, base, F, X, Z} = G, snapD = cs*1.05;
+    E.talVer++; if (!E.FG) return; const T0 = performance.now(); const G = E.FG, {nx, nz, cs, x0, z0, base, F, X, Z} = G, snapD = cs*1.05;
     const fin = E.faces.map(f => ({f, bb:f.bb || E.bbox(f.ring)})), PL = new Uint8Array(nx*nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j*nx + i; let x = x0 + i*cs, z = z0 + j*cs, h = base[k], ring = null;
       let hit = fin.find(o => x >= o.bb[0] - .01 && x <= o.bb[1] + .01 && z >= o.bb[2] - .01 && z <= o.bb[3] + .01 && inPoly(x, z, o.f.ring));

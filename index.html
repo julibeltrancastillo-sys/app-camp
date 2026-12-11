@@ -13,10 +13,15 @@
 <body>
 <canvas id="c"></canvas>
 <div id="load"><div><b>La finca en 3D</b><span id="loadmsg">Cargando el relieve y la ortofoto…</span></div></div>
+<div id="clr" class="dlgbg" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="clrT">
+  <h2 id="clrT">¿Borrar todo lo dibujado?</h2>
+  <p class="sub">Se borrarán el límite ajustado, los bancales, los caminos, las zonas, los árboles y los lugares. Se queda la finca que elegiste y vuelves al principio de la guía.</p>
+  <div class="row"><button class="btn ghost" id="clrNo">Cancelar</button><button class="btn pri" id="clrYes">Borrar todo</button></div>
+</div></div>
 <div id="rst" class="dlgbg" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="rstT">
-  <h2 id="rstT">¿Empezar de cero?</h2>
+  <h2 id="rstT">¿Reiniciar la demo?</h2>
   <p class="sub">Se borrarán el límite, los muros, los bancales, los caminos, las zonas, los árboles y los lugares que has hecho en este navegador. Volverás a la bienvenida, como un usuario nuevo.</p>
-  <div class="row"><button class="btn ghost" id="rstNo">Cancelar</button><button class="btn pri" id="rstYes">Borrarlo todo</button></div>
+  <div class="row"><button class="btn ghost" id="rstNo">Cancelar</button><button class="btn pri" id="rstYes">Reiniciar demo</button></div>
 </div></div>
 <div id="onb" hidden>
   <section class="os" id="o1" aria-labelledby="o1t">
@@ -108,7 +113,7 @@
 
 
 <div id="left">
-  <div id="title" class="card"><h1>La finca</h1><p>Prova 3D v10 · primera entrada · <button class="lnk" id="rstOpen">tornar a començar</button></p></div>
+  <div id="title" class="card"><h1>La finca</h1><p>Prova 3D v10 · primera entrada · <button class="lnk" id="rstOpen">reiniciar demo</button></p></div>
   <div id="view" class="card" aria-label="Cómo miras la finca">
     <button id="viewHead" aria-expanded="true"><span class="kicker" style="margin:0">Vista</span><i id="viewArrow">amagar</i></button><div class="vbody" style="margin-top:6px">
     <div class="seg" role="group" aria-label="Cámara"><button class="btn" id="vDrone" aria-pressed="true" title="En perspectiva, como desde un dron">Dron</button><button class="btn" id="vTop" aria-pressed="false" title="Desde arriba, como un plano">Planta</button></div>

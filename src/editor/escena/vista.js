@@ -41,7 +41,11 @@ export default function (E) {
     <div id="welcome" hidden><div class="wl card"><div id="wLoad"><div class="spin"></div><b>Dibujando tu finca…</b></div>
       <div id="wCard" hidden><h2>Así se verá tu finca</h2><p>Es un dibujo hecho con el relieve real de tu terreno. Para dibujar, la guía usa la <b>foto satélite</b> como ayuda; lo que se queda es el dibujo. No hace falta que sea exacto.</p>
       <p class="note">Puedes cambiar cuando quieras con el botón <b>Satélite / Juego</b> de arriba.</p>
-      <div class="row"><button class="btn ghost" id="wLater">Explorar primero</button><button class="btn pri" id="wGo">Empezar la guía</button></div></div></div></div>`);
+      <h3 class="wq">¿Cómo quieres montar tu finca?</h3>
+      <div class="wmodes"><button class="wm" id="wGo" data-mode="rapido"><b>Modo rápido</b><span>Solo el límite y los huertos. Para empezar enseguida.</span><i aria-hidden="true">Límite · Bancales · Zonas de cultivo</i></button>
+      <button class="wm" id="wGoFlex" data-mode="flexible"><b>Modo flexible</b><span>Con caminos, lugares, agua y todos los detalles.</span><i aria-hidden="true">Todo el terreno y la finca</i></button></div>
+      <p class="note">Es solo la guía: puedes cambiar de modo cuando quieras desde «Ayuda».</p>
+      <div class="row"><button class="btn ghost" id="wLater">Explorar primero</button></div></div></div></div>`);
   E.lookBtns = () => document.querySelectorAll('#lookT [data-lk]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lk === E.U.uMode.value || (b.dataset.lk === '0' && E.U.uMode.value === 1))));
   E.look = m => { E.setLook(m); store(E.KEY_LOOK, m); E.lookBtns(); };
   document.querySelectorAll('#lookT [data-lk]').forEach(b => b.onclick = () => E.look(+b.dataset.lk));

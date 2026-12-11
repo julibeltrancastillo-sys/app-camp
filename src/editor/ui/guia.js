@@ -25,6 +25,10 @@ export default function (E) {
       why:'La acequia, el depósito, la balsa. El riego vendrá después, dentro de cada cultivo.', how:['Zonas › Agua', 'Elige qué es', 'Dibuja la línea o toca dónde está']},
     {n:9, sec:'Zonas', t:'Retocar el terreno', m:'t', st:4, opt:true, done:() => E.G.ok.includes(9), ok:'Ya está bien así',
       why:'Opcional: si el suelo de algún bancal o zona no queda bien, aquí lo perfilas con el pincel (aplanar, suavizar, subir o bajar).', how:['Terreno › Modelar', 'Elige pincel y pinta sobre el bancal', 'Hecho']}];
+  // dos modos, una sola app: el rápido solo guía por límite, bancales y zonas de cultivo; el flexible, por todo
+  E.STEPS_ALL = E.STEPS; E.MODES = {rapido:[1, 2, 5], flexible:null};
+  E.setMode = m => { E.G.mode = m === 'rapido' ? 'rapido' : 'flexible'; E.STEPS = E.MODES[E.G.mode] ? E.STEPS_ALL.filter(s => E.MODES[E.G.mode].includes(s.n)) : E.STEPS_ALL; E.openStep = null; E.saveG(); };
+  E.setMode(E.G.mode);
   E.REQ = () => E.STEPS.filter(s => !s.opt);
   E.resolved = s => s.done() || E.G.skip.includes(s.n);   // un paso saltado también deja acabar la guía
   E.curStep = () => E.STEPS.find(s => !s.done() && !E.G.skip.includes(s.n)) || null;

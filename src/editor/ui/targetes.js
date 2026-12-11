@@ -64,7 +64,7 @@ export default function (E) {
       + `<button class="btn ghost sm" id="kRamp" style="width:100%;margin-top:10px">A ras arriba y rampa hasta el bancal de abajo</button>`;
     let murs = '';
     if (!nat) { ctl += `<button class="btn ghost sm" id="kFit" style="width:100%;margin-top:8px">Ajustar al terreno</button>`;
-      murs = `<div class="murs"><div class="lbl">Muros del bancal</div><div class="seg" role="group"><button class="btn sm" id="kMur" aria-pressed="${!t.talAll && !(t.tal && t.tal.length)}">Todos con muro</button><button class="btn sm" id="kTal" aria-pressed="${!!t.talAll}">Todos en talud</button></div><p class="note">O toca un muro en el mapa para cambiar solo ese borde.</p></div>`; }
+      murs = `<div class="murs"><div class="lbl">Muros del bancal</div><div class="seg" role="group"><button class="btn sm" id="kAuto" aria-pressed="${t.murAuto !== false}">Automático</button><button class="btn sm" id="kMur" aria-pressed="${t.murAuto === false && !t.talAll && !(t.tal && t.tal.length)}">Todo muro</button><button class="btn sm" id="kTal" aria-pressed="${t.murAuto === false && !!t.talAll}">Todo talud</button></div><p class="note">${t.murAuto !== false ? `Automático: talud donde el desnivel es de hasta ${fmt(E.TAL_MAX)} m y muro de piedra donde es mayor. ` : ''}Toca un borde en el mapa para cambiar solo ese.</p></div>`; }
     const wallHelp = `<details class="murhelp"><summary>¿Muro o talud?</summary><svg viewBox="0 0 300 110" role="img" aria-label="Dibujo de un muro de piedra y de un talud de tierra entre dos niveles">
         <g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M5 40 H70 V95 H145 M155 40 H215 L285 95"/></g>
         <path d="M70 40 V95 H5 V40Z" fill="#9a8f7d" opacity=".0"/><rect x="62" y="40" width="8" height="55" fill="#a39a88"/>
@@ -107,8 +107,9 @@ export default function (E) {
     if ($('kS')) $('kS').onchange = () => { const v = parseFloat($('kS').value); if (isFinite(v)) setS(Math.max(0, Math.min(100, v))); };
     $('bedEd').querySelectorAll('[data-d]').forEach(btn => btn.onclick = () => { const [id, d] = btn.dataset.d.split(':'); const v = parseFloat($(id).value) + (id === 'kS' ? 1 : .1)*d; id === 'kS' ? setS(Math.max(0, Math.min(100, v))) : setH(v); });
     if ($('kRamp')) $('kRamp').onclick = () => apply(() => { t.ha = +heightN(t.a[0], t.a[1]).toFixed(2); t.hb = +E.neighbourLevel(t, t.b, t.a).toFixed(2); });
-    if ($('kTal')) { $('kTal').onclick = () => { t.talAll = true; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); };
-      $('kMur').onclick = () => { t.talAll = false; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); }; }
+    if ($('kTal')) { $('kTal').onclick = () => { t.murAuto = false; t.talAll = true; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); };
+      $('kAuto').onclick = () => { t.murAuto = true; t.talAll = false; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); };
+      $('kMur').onclick = () => { t.murAuto = false; t.talAll = false; t.tal = []; E.saveTerraces(); E.refreshAll(); again(); }; }
     if ($('kDelB')) $('kDelB').onclick = () => E.removeBancal(t);
     if ($('kFit')) $('kFit').onclick = () => apply(() => { if (t.mode === 'incl') E.defaultAB(t); else t.ha = t.hb = +t._m.toFixed(2); });
   }

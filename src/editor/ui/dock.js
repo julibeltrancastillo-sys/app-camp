@@ -21,7 +21,7 @@ export default function (E) {
     <div id="capPop" class="card pop"></div>
     <div id="viewPop" class="card pop"><div class="ttl" style="margin:0 2px 8px">Vista</div></div>
     <div id="ajPop" class="card pop"><div class="ttl" style="margin:0 2px 8px">Ajustes</div>
-      <button class="btn ghost aj" id="ajTut">Ver la guía otra vez</button><button class="btn ghost aj" id="ajCopy">Copiar mis datos (JSON)</button><button class="btn ghost aj" id="ajDown">Descargar mis datos (JSON)</button><button class="btn ghost aj" id="ajImp">Importar datos (JSON)</button><input type="file" id="ajFile" accept="application/json,.json" hidden><button class="btn ghost aj" id="ajReset">Volver a empezar</button>
+      <button class="btn ghost aj" id="ajTut">Ver la guía otra vez</button><button class="btn ghost aj" id="ajCopy">Copiar mis datos (JSON)</button><button class="btn ghost aj" id="ajDown">Descargar mis datos (JSON)</button><button class="btn ghost aj" id="ajImp">Importar datos (JSON)</button><input type="file" id="ajFile" accept="application/json,.json" hidden><button class="btn ghost aj" id="ajClear">Borrar todo lo dibujado</button><button class="btn ghost aj" id="ajReset">Reiniciar demo</button>
       <p class="note">Idioma: español · Català (próximamente) · Unidades: m, m², ha</p></div>
     <div id="helpPop" class="card pop"><div class="ttl" style="margin:0 2px 8px">Ayuda</div><div id="helpBody"></div></div>
     <nav id="dock" aria-label="Herramientas">
@@ -55,15 +55,18 @@ export default function (E) {
   E.buttonsHTML = () => `<div class="cbl">${[['Terreno', 'forma de la finca: límite, bancales, caminos'], ['Zonas', 'cultivos, árboles, lugares y agua'], ['Borrar', 'toca algo para quitarlo'], ['Capas', 'qué se ve y lista de todo'], ['Vista', 'mostrar u ocultar información'], ['Ajustes', 'copias, exportar y empezar de cero']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
   E.renderHelp = () => { const n = E.REQ().filter(E.resolved).length, tot = E.REQ().length, pc = Math.round(100 * n / tot);
     $('helpBody').innerHTML = `<details class="hd"><summary>Guía «Construye tu primera finca»</summary><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %${E.G.fin ? ' · terminada' : ''}</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
+        <div class="hrow"><div><b>Modo ${E.G.mode === 'rapido' ? 'rápido' : 'flexible'}</b><span class="note" style="display:block">${E.G.mode === 'rapido' ? 'La guía solo pide límite, bancales y zonas de cultivo.' : 'La guía incluye caminos, lugares y agua.'}</span></div><button class="btn sm" id="hMode">Pasar a ${E.G.mode === 'rapido' ? 'flexible' : 'rápido'}</button></div>
         <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button></details>
       <details class="hd"><summary>Muros de un bancal</summary><p class="note" style="margin:4px 0 8px">Cómo cambiar un bancal de talud a muro de piedra.</p><button class="btn pri aj" id="hMuros">Ver cómo se hace</button></details>
       <details class="hd"><summary>Controles</summary><p class="note" style="margin:4px 0 8px">Cómo se maneja el mapa y qué hace cada botón.</p><button class="btn pri aj" id="hCtrl">Ver los controles</button></details>`;
+    $('hMode').onclick = () => { E.setMode(E.G.mode === 'rapido' ? 'flexible' : 'rapido'); E.renderGuide(); E.renderHelp(); E.showHint('Guía en modo ' + (E.G.mode === 'rapido' ? 'rápido' : 'flexible') + '.', 3000); };
     $('hCtrl').onclick = () => { E.closePops(); E.showControls(); };
     $('hMuros').onclick = () => { E.closePops(); E.tipMuros(E.faces.length > 1 ? E.faces.slice(1) : null, true); };
     $('hGuide').onclick = () => { E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); };
     $('hTut').onclick = () => { E.G.off = false; E.G.min = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); }; };
   $('ajTut').onclick = () => { E.G.off = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); };
   $('ajReset').onclick = () => { E.closePops(); $('rst').hidden = false; };
+  $('ajClear').onclick = () => { E.closePops(); $('clr').hidden = false; };
   // exportació: el document del model (src/model/export.ts), amb dates i història
   $('ajCopy').onclick = async () => { E.closePops();
     try { await navigator.clipboard.writeText(exportJSON(FS.doc)); E.showToast('Datos copiados. Pégalos en un archivo para guardarlos.'); } catch { E.showToast('No se ha podido copiar en este navegador.'); } };

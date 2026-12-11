@@ -322,8 +322,8 @@ export default function (E) {
       const k0 = key(w.i), out = [w.i]; for (let d = 1; d < n; d++) { const i = (w.i + d) % n; if (key(i) !== k0) break; out.push(i); }
       for (let d = 1; d < n; d++) { const i = (w.i - d + n) % n; if (out.includes(i) || key(i) !== k0) break; out.push(i); }
       return out.map(i => [R[i].slice(), R[(i+1) % n].slice()]); };
-    $('vTal').onclick = () => { if (w.tal) return; const S = side(); owner.tal = [...(owner.tal || []), ...S]; E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); E.showHint('Borde en talud de tierra.', 3000); };
-    $('vMur').onclick = () => { if (!w.tal) return; const S = side(), near = ([a, b]) => S.some(([c]) => E.segD(c[0], c[1], a, b)[0] < .35);
+    $('vTal').onclick = () => { if (w.tal) return; E.manualTal(owner); const S = side(); owner.tal = [...(owner.tal || []), ...S]; E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); E.showHint('Borde en talud de tierra.', 3000); };
+    $('vMur').onclick = () => { if (!w.tal) return; E.manualTal(t); E.manualTal(w.nb); const S = side(), near = ([a, b]) => S.some(([c]) => E.segD(c[0], c[1], a, b)[0] < .35);
       [t, w.nb].forEach(o => { if (!o) return; if (o.talAll) { o.talAll = false; o.tal = E.talSegs({...o, talAll:true}).filter(sg => !near(sg)); } else if (o.tal) o.tal = o.tal.filter(sg => !near(sg) && !S.some(([c, d]) => E.segD((sg[0][0]+sg[1][0])/2, (sg[0][1]+sg[1][1])/2, c, d)[0] < .35)); });
       E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); };
   }

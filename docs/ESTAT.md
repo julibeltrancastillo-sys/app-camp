@@ -74,3 +74,10 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 - Conseqüència a explicar: amb desnivells grans el talús «es menja» part del bancal de baix (7 m → 10,5 m de talús). Per a desnivells grans, el mur de pedra no ocupa espai.
 - Talussos i vessants es pinten d'un verd més groguenc en mode Juego perquè es llegeixin els bancals.
 - Verificat amb un cas controlat (7 i 13 m) i captures; no verificat amb la finca real de Juli ni en mòbil.
+
+## 11/12 (vespre) · Modes, murs automàtics i ajustos (PR #4)
+- **Modo rápido / Modo flexible** a la benvinguda: només canvia la guia (rápido = límit, bancals i zones de cultiu; flexible = tot). Es pot canviar a Ayuda. Guardat a `E.G.mode`.
+- **Mur o talús automàtic** (`E.autoTal`): talús si el desnivell de la vora és ≤ 1,5 m, mur de pedra si és més gran; cada bancal pot passar a manual (Todo muro / Todo talud) i es pot tocar una vora concreta.
+- Ajustes: «Borrar todo lo dibujado» (manté la finca triada i torna a la benvinguda) i «Reiniciar demo» (abans «Volver a empezar»). Agua: botó «Regadío (próximamente)». Lugares: placeholder amb exemples.
+- Checklist per a testers: `/mnt/project-files/proves/checklist-tester.md` (no és al repo).
+- Pendent de verificar: mode rápido amb una finca real de principi a fi, mòbil real.
