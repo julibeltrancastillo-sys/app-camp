@@ -43,12 +43,12 @@ export default function (E) {
       hint:'Arrastra los puntos · + añade un punto · Arrastra el terreno para moverte',
       ring:() => E.fincaRing, minPts:3, snap:() => JSON.stringify(E.fincaRing), restore,
       changed:() => { E.updLimit(); E.buildBoundary(); }, handles:() => E.ringHandles(() => E.fincaRing, true),
-      cancel:() => { restore(backup); E.buildBoundary(); E.endSession(); } });
-    E.updLimit();
+      cancel:() => { restore(backup); E.buildBoundary(); E.endSession(); E.schedPaint(); } });
+    E.updLimit(); E.schedPaint();
   };
   $('lReset').onclick = () => { E.fincaRing.length = 0; E.catRing.forEach(q => E.fincaRing.push([...q])); E.selIdx = null; E.rebuildHandles(); E.sess.changed(); E.commit(); };
   $('lCancel').onclick = () => { E.sess.cancel(); E.afterLimit(); };
-  $('lSave').onclick = () => { store(KEY_L, E.fincaRing); E.limitEdited = true; if (E.gameTrees) E.setLook(+E.U.uMode.value); E.buildFine(); E.reAll(); E.endSession(); E.afterLimit(); };
+  $('lSave').onclick = () => { store(KEY_L, E.fincaRing); E.limitEdited = true; if (E.gameTrees) E.setLook(+E.U.uMode.value); E.buildFine(); E.reAll(); E.endSession(); E.schedPaint(); E.afterLimit(); };
   // si se llegó aquí desde «Quiero ajustar el límite» (primera entrada), después viene la bienvenida
   E.afterLimit = () => { if (E.api && E.api.pendingWelcome) { E.api.pendingWelcome = false; setTimeout(() => E.welcome && E.welcome(), 500); } };
     }],

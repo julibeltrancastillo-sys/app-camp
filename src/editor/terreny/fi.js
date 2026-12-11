@@ -148,7 +148,7 @@ export default function (E) {
       E.ptx.globalAlpha = .75; E.ptx.strokeStyle = '#a58b5c'; E.ptx.lineWidth = (w + .55)*sx; E.ptx.stroke();   // borde de tierra
       E.ptx.globalAlpha = .98; E.ptx.strokeStyle = q.kind === 'cotxe' ? '#d2bf96' : '#dcc9a0'; E.ptx.lineWidth = w*sx; E.ptx.stroke();   // firme
       E.ptx.globalAlpha = .45; E.ptx.strokeStyle = '#efe2c0'; E.ptx.lineWidth = w*.5*sx; E.ptx.stroke(); E.ptx.globalAlpha = 1; });
-    E.outCat().forEach(poly => { E.ptx.beginPath(); poly.forEach(r => r.forEach(([x, z], i) => { const X = (x - G.x0)*sx, Y = (z - G.z0)*sz; i ? E.ptx.lineTo(X, Y) : E.ptx.moveTo(X, Y); })); E.ptx.closePath();
+    (E.mode === 'limit' ? E.outCat() : []).forEach(poly => { E.ptx.beginPath(); poly.forEach(r => r.forEach(([x, z], i) => { const X = (x - G.x0)*sx, Y = (z - G.z0)*sz; i ? E.ptx.lineTo(X, Y) : E.ptx.moveTo(X, Y); })); E.ptx.closePath();
       E.ptx.globalAlpha = .28; E.ptx.fillStyle = '#f3e3c3'; E.ptx.fill('evenodd'); E.ptx.globalAlpha = .55; E.ptx.fillStyle = E.stripes(sx); E.ptx.fill('evenodd'); E.ptx.globalAlpha = 1; });
     if (E.hiRing) { path(E.hiRing, true); E.ptx.globalAlpha = .16; E.ptx.fillStyle = '#ff8a3d'; E.ptx.fill(); E.ptx.globalAlpha = 1; E.ptx.strokeStyle = '#ff8a3d'; E.ptx.lineWidth = .3*sx; E.ptx.stroke(); }
     E.ptx.globalAlpha = 1; E.paintTex.needsUpdate = true; }
