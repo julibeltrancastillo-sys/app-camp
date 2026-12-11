@@ -1,6 +1,6 @@
 # Estat del projecte
 
-_Actualitzat: 11/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi registra la feina cada setmana)._
+_Actualitzat: 11/12/2026 (vespre) · fita 1: 28/02/2027 (el pare crea la seva finca i hi registra la feina cada setmana)._
 
 ## Fet
 - **Migració del prototip v13.5 al repo** (TypeScript + Vite + Three.js r170). Mateix aspecte i mateixos fluxos.
@@ -51,9 +51,10 @@ _Actualitzat: 11/12/2026 · fita 1: 28/02/2027 (el pare crea la seva finca i hi 
 5. No provat en mòbil.
 
 ## Propera tasca
-Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què falla. Després, començar a partir l'editor (pendent 1) o la gestió de l'hort, segons el que digui la prova.
+**Replantejament (11/12):** proposta de camí fins a la fita 1 a [recerca/cami-fita-1.md](recerca/cami-fita-1.md), pendent d'aprovació de la Juli. Primer pas: triar el servidor (ADR 0002) i fer una maqueta clicable del registre setmanal per validar-la amb el pare. L'editor 3D queda congelat fins a la fita (només errors que bloquegin). Inspiració: [hort i finca](recerca/inspiracio-apps-hort-finca.md) i [altres sectors](recerca/inspiracio-apps-altres-sectors.md).
 
 ## Riscos
+- **Fita 1 en perill si no comença el registre:** queden ~11 setmanes i encara no hi ha registre, calendari ni servidor. Pre-mortem a `recerca/cami-fita-1.md`.
 - **Pèrdua de dades:** tot viu en un navegador. Fins que hi hagi sincronització, cal **descarregar el JSON sovint** (Ajustes › Descargar mis datos).
 - Els mòduls de l'editor encara no tenen tipus i comparteixen molt estat (`E`): un canvi en una eina pot afectar-ne una altra. Mitigació: prova de fum a cada PR i tipar-los un a un.
 - La prova automàtica usa un navegador sense targeta gràfica: no veu rendiment ni tacte. Cal prova en aparells reals.
