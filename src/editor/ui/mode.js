@@ -11,12 +11,12 @@ export default function (E) {
   // ---- v13.4: Guardar / Editar. «Guardar» = «Mi finca» (sin satélite ni herramientas de edición)
   // (abans aquests botons tenien l'id «mSave», el mateix que el «Guardar» del panell Modelar: es trepitjaven)
   E.KEY_PLAY = 'finca3d.v13.modo';
-  document.body.insertAdjacentHTML('beforeend', '<div id="modeT" role="group" aria-label="Modo"><button class="btn" id="modeEdit">Editar</button><button class="btn" id="modeSave">Guardar</button><button class="btn" id="modeGest">Gestión</button><button class="btn" id="modeFin">He terminado</button></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="modeT" role="group" aria-label="Modo"><button class="btn" id="modeEdit">Editar</button><button class="btn" id="modeSave">Guardar</button><button class="btn" id="modeFin">He terminado</button></div>');
   $('modeFin').onclick = () => E.openNameDlg();
   $('modeEdit').onclick = () => { if (!document.body.classList.contains('playmode')) return; E.setPlay(false); E.showHint('Modo edición: usa Terreno y Zonas para cambiar la finca. «Guardar» para volver.', 5000); };
   $('modeSave').onclick = () => { if (document.body.classList.contains('playmode')) return; E.setPlay(true); E.showToast('Finca guardada.'); };
   // «Gestión»: vista previa inventada y desenfocada de lo que vendrá (todo «próximamente»)
-  $('modeGest').onclick = () => {
+  E.openGest = () => {
     let snap = ''; try { E.renderer.render(E.scene, E.camera); snap = E.canvas.toDataURL('image/jpeg', .8); } catch (e) { snap = ''; }
     let d = $('gestDlg'); if (!d) { d = document.createElement('div'); d.id = 'gestDlg'; document.body.appendChild(d); }
     const nm = load('finca3d.v13.nombre', '') || 'Mi finca', bars = [3, 5, 8, 6, 9, 7, 4, 6, 10, 8, 5, 3];

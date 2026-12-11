@@ -47,8 +47,10 @@ export default function (E) {
     E.updLimit();
   };
   $('lReset').onclick = () => { E.fincaRing.length = 0; E.catRing.forEach(q => E.fincaRing.push([...q])); E.selIdx = null; E.rebuildHandles(); E.sess.changed(); E.commit(); };
-  $('lCancel').onclick = () => E.sess.cancel();
-  $('lSave').onclick = () => { store(KEY_L, E.fincaRing); E.limitEdited = true; if (E.gameTrees) E.setLook(+E.U.uMode.value); E.buildFine(); E.reAll(); E.endSession(); };
+  $('lCancel').onclick = () => { E.sess.cancel(); E.afterLimit(); };
+  $('lSave').onclick = () => { store(KEY_L, E.fincaRing); E.limitEdited = true; if (E.gameTrees) E.setLook(+E.U.uMode.value); E.buildFine(); E.reAll(); E.endSession(); E.afterLimit(); };
+  // si se llegó aquí desde «Quiero ajustar el límite» (primera entrada), después viene la bienvenida
+  E.afterLimit = () => { if (E.api && E.api.pendingWelcome) { E.api.pendingWelcome = false; setTimeout(() => E.welcome && E.welcome(), 500); } };
     }],
   ];
 

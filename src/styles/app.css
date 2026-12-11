@@ -407,3 +407,8 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 
 #gestCta{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;border-radius:999px;background:var(--card);box-shadow:0 10px 34px rgba(0,0,0,.3)}#gestCta[hidden]{display:none}
 #gestCta .btn{min-height:46px;padding:0 22px;font-size:16px;border-radius:999px;animation:gpulse 2.4s ease-in-out infinite}@keyframes gpulse{50%{box-shadow:0 0 0 7px rgba(216,96,42,.22)}}
+
+.fRow{display:flex;align-items:center;gap:8px}.fGest{min-height:46px;padding:0 18px;border-radius:14px;font-size:15px;font-weight:700}
+body.finnamed #modeFin{display:none!important}
+@media(max-width:600px){body.guideoff #guide{top:66px}.fName{font-size:18px;padding:9px 14px;max-width:62vw}.fGest{min-height:42px;padding:0 14px}}
+body.guideoff #guide .btn.fGest{color:var(--ink);border:2px solid var(--acc)}

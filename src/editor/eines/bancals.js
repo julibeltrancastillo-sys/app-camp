@@ -319,8 +319,12 @@ export default function (E) {
     $('wEdit').onclick = () => E.showTerrace(t);
     const side = () => {   // totes les vores seguides que toquen el mateix veí
       const R = t.ring, n = R.length, key = i => { const [x0, z0] = R[i], [x1, z1] = R[(i+1) % n], wi = E.wallInfo(t, {x:(x0+x1)/2, z:(z0+z1)/2}); return wi.nb ? wi.nb.id : '-'; };
-      const k0 = key(w.i), out = [w.i]; for (let d = 1; d < n; d++) { const i = (w.i + d) % n; if (key(i) !== k0) break; out.push(i); }
-      for (let d = 1; d < n; d++) { const i = (w.i - d + n) % n; if (out.includes(i) || key(i) !== k0) break; out.push(i); }
+      // només el tros recte: s'atura al primer cantó (gir de més de 40°) o on canvia de veí
+      const dir = i => { const [x0, z0] = R[i], [x1, z1] = R[(i+1) % n]; return Math.atan2(z1 - z0, x1 - x0); };
+      const turn = (i, j) => { let d = Math.abs(dir(i) - dir(j)) % (2*Math.PI); if (d > Math.PI) d = 2*Math.PI - d; return d; };
+      const MAXT = 40*Math.PI/180, k0 = key(w.i), out = [w.i];
+      for (let d = 1; d < n; d++) { const i = (w.i + d) % n, prev = (w.i + d - 1) % n; if (key(i) !== k0 || turn(i, prev) > MAXT) break; out.push(i); }
+      for (let d = 1; d < n; d++) { const i = (w.i - d + n) % n, prev = (w.i - d + 1 + n) % n; if (out.includes(i) || key(i) !== k0 || turn(i, prev) > MAXT) break; out.push(i); }
       return out.map(i => [R[i].slice(), R[(i+1) % n].slice()]); };
     $('vTal').onclick = () => { if (w.tal) return; E.manualTal(owner); const S = side(); owner.tal = [...(owner.tal || []), ...S]; E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); E.showHint('Borde en talud de tierra.', 3000); };
     $('vMur').onclick = () => { if (!w.tal) return; E.manualTal(t); E.manualTal(w.nb); const S = side(), near = ([a, b]) => S.some(([c]) => E.segD(c[0], c[1], a, b)[0] < .35);

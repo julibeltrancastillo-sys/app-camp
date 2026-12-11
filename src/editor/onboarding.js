@@ -232,7 +232,7 @@ const start = async function (S, orthoBlob, boot) {
     $('oSplit').hidden = !S.split;
     const done = () => { put({refs: S.sel, done: true}); root.hidden = true; root.classList.remove('glass'); document.body.classList.remove('onb'); };
     $('oYes').onclick = () => { done(); if (api.welcome) api.welcome(); else api.hint('¡Perfecto! Ahora sigue la guía de la izquierda.', 10000); };
-    $('oNo').onclick = () => { done(); api.limit(); };
+    $('oNo').onclick = () => { done(); api.pendingWelcome = true; api.limit(); };   // al acabar de ajustar el límite sigue la bienvenida
     $('oWrong').onclick = () => { put({refs: S.sel, reopen: true}); FS.remove(KEY_L); location.reload(); };
   };
 };
