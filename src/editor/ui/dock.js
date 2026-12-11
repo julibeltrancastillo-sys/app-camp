@@ -53,16 +53,15 @@ export default function (E) {
       <section class="cc"><h5>Cancelar y corregir</h5>${row('Cancelar lo que haces', '<kbd>Esc</kbd> o <kbd>Clic der.</kbd>')}${row('Cerrar la herramienta', 'la <kbd>×</kbd>')}${row('Deshacer', '<kbd>Ctrl</kbd> + <kbd>Z</kbd>')}</section>
       <section class="cc"><h5>En el móvil</h5>${row('Mover la vista', '1 dedo')}${row('Girar, inclinar, acercar', '2 dedos')}${row('Poner o elegir', 'tocar')}</section></div>`;
   E.buttonsHTML = () => `<div class="cbl">${[['Terreno', 'forma de la finca: límite, bancales, caminos'], ['Zonas', 'cultivos, árboles, lugares y agua'], ['Borrar', 'toca algo para quitarlo'], ['Capas', 'qué se ve y lista de todo'], ['Vista', 'mostrar u ocultar información'], ['Ajustes', 'copias, exportar y empezar de cero']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
-  E.renderHelp = () => { const n = E.REQ().filter(E.resolved).length, tot = E.REQ().length, pc = Math.round(100 * n / tot);
-    $('helpBody').innerHTML = `<details class="hd"><summary>Guía «Construye tu primera finca»</summary><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %${E.G.fin ? ' · terminada' : ''}</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" id="hGuide">${E.G.off ? 'Abrir' : 'Ver'}</button></div>
-        <div class="hrow"><div><b>Modo ${E.G.mode === 'rapido' ? 'rápido' : 'flexible'}</b><span class="note" style="display:block">${E.G.mode === 'rapido' ? 'La guía solo pide límite, bancales y zonas de cultivo.' : 'La guía incluye caminos, lugares y agua.'}</span></div><button class="btn sm" id="hMode">Pasar a ${E.G.mode === 'rapido' ? 'flexible' : 'rápido'}</button></div>
-        <button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button></details>
+  E.renderHelp = () => {
+    const gd = m => { const st = E.MODES[m] ? E.STEPS_ALL.filter(x => E.MODES[m].includes(x.n)) : E.STEPS_ALL, rq = st.filter(x => !x.opt), n = rq.filter(E.resolved).length, tot = rq.length, pc = Math.round(100 * n / tot), cur = E.G.mode === m;
+      return `<details class="hd"><summary>Guía modo ${m === 'rapido' ? 'rápido' : 'flexible'}${cur ? ' · activa' : ''}</summary><p class="note" style="margin:4px 0 8px">${m === 'rapido' ? 'Solo pide límite, bancales y zonas de cultivo.' : 'Incluye también caminos, lugares y agua.'}</p><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" data-gm="${m}">${cur && !E.G.off ? 'Ver' : 'Abrir'}</button></div></details>`; };
+    $('helpBody').innerHTML = gd('rapido') + gd('flexible') + `<button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button>
       <details class="hd"><summary>Muros de un bancal</summary><p class="note" style="margin:4px 0 8px">Cómo cambiar un bancal de talud a muro de piedra.</p><button class="btn pri aj" id="hMuros">Ver cómo se hace</button></details>
       <details class="hd"><summary>Controles</summary><p class="note" style="margin:4px 0 8px">Cómo se maneja el mapa y qué hace cada botón.</p><button class="btn pri aj" id="hCtrl">Ver los controles</button></details>`;
-    $('hMode').onclick = () => { E.setMode(E.G.mode === 'rapido' ? 'flexible' : 'rapido'); E.renderGuide(); E.renderHelp(); E.showHint('Guía en modo ' + (E.G.mode === 'rapido' ? 'rápido' : 'flexible') + '.', 3000); };
+    $('helpBody').querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { if (E.G.mode !== x.dataset.gm) E.setMode(x.dataset.gm); E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); });
     $('hCtrl').onclick = () => { E.closePops(); E.showControls(); };
     $('hMuros').onclick = () => { E.closePops(); E.tipMuros(E.faces.length > 1 ? E.faces.slice(1) : null, true); };
-    $('hGuide').onclick = () => { E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); };
     $('hTut').onclick = () => { E.G.off = false; E.G.min = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); }; };
   $('ajTut').onclick = () => { E.G.off = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); };
   $('ajReset').onclick = () => { E.closePops(); $('rst').hidden = false; };
