@@ -56,13 +56,12 @@ export default function (E) {
   E.renderHelp = () => {
     const gd = m => { const st = E.MODES[m] ? E.STEPS_ALL.filter(x => E.MODES[m].includes(x.n)) : E.STEPS_ALL, rq = st.filter(x => !x.opt), n = rq.filter(E.resolved).length, tot = rq.length, pc = Math.round(100 * n / tot), cur = E.G.mode === m;
       return `<details class="hd"><summary>Guía modo ${m === 'rapido' ? 'rápido' : 'flexible'}${cur ? ' · activa' : ''}</summary><p class="note" style="margin:4px 0 8px">${m === 'rapido' ? 'Solo pide límite, bancales y zonas de cultivo.' : 'Incluye también caminos, lugares y agua.'}</p><div class="hrow"><div><b>${n} de ${tot} pasos · ${pc} %</b><div class="hbar"><i style="width:${pc}%"></i></div></div><button class="btn sm pri" data-gm="${m}">${cur && !E.G.off ? 'Ver' : 'Abrir'}</button></div></details>`; };
-    $('helpBody').innerHTML = gd('rapido') + gd('flexible') + `<button class="btn ghost aj" id="hTut">Ver la guía otra vez desde el principio</button>
-      <details class="hd"><summary>Muros de un bancal</summary><p class="note" style="margin:4px 0 8px">Cómo cambiar un bancal de talud a muro de piedra.</p><button class="btn pri aj" id="hMuros">Ver cómo se hace</button></details>
+    $('helpBody').innerHTML = gd('rapido') + gd('flexible') + `<details class="hd"><summary>Muros de un bancal</summary><p class="note" style="margin:4px 0 8px">Cómo cambiar un bancal de talud a muro de piedra.</p><button class="btn pri aj" id="hMuros">Ver cómo se hace</button></details>
       <details class="hd"><summary>Controles</summary><p class="note" style="margin:4px 0 8px">Cómo se maneja el mapa y qué hace cada botón.</p><button class="btn pri aj" id="hCtrl">Ver los controles</button></details>`;
     $('helpBody').querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { if (E.G.mode !== x.dataset.gm) E.setMode(x.dataset.gm); E.G.off = false; E.G.min = false; E.saveG(); E.renderGuide(); E.closePops(); });
     $('hCtrl').onclick = () => { E.closePops(); E.showControls(); };
     $('hMuros').onclick = () => { E.closePops(); E.tipMuros(E.faces.length > 1 ? E.faces.slice(1) : null, true); };
-    $('hTut').onclick = () => { E.G.off = false; E.G.min = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); }; };
+  };
   $('ajTut').onclick = () => { E.G.off = false; E.G.skip = []; E.saveG(); E.renderGuide(); E.closePops(); };
   $('ajReset').onclick = () => { E.closePops(); $('rst').hidden = false; };
   $('ajClear').onclick = () => { E.closePops(); $('clr').hidden = false; };
