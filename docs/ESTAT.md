@@ -85,3 +85,8 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 - 11/12 (tarda): els arbres de decorat ja no surten dins del límit des del principi; el camí té una cinta de terra a sobre (visible també en costes); en acabar la guia surt el botó «Empieza a gestionar ya» (obre la vista prèvia de Gestión). Demo empaquetada a `/mnt/project-files/publicar/finca-demo.zip` (porta dades reals; fora del repo) per penjar-la a Netlify Drop (sense registre a Claude). Pendent de Juli: validar que el camí es veu al seu cas.
 - 11/12 (final): **Gestión** ara és al costat del nom de la finca (només apareix quan ja té nom); la barra de dalt queda Editar · Guardar, i «He terminado» desapareix un cop nomenada. Editar un mur sol només canvia el tros recte (no tot el bancal). Després d'«Ajustar el límit» i Guardar, surt la benvinguda amb els dos modes. Prova automàtica 20/20; mòbil revisat amb captura.
 - 11/12 (final 2): les ratlles «fora del Catastro» només es veuen mentre edites el límit; en guardar o cancel·lar desapareixen.
+
+
+## 11/12 (nit) · Full de ruta fins a l'app completa validat (pendent d'aprovació)
+- Revisió crítica del recorregut 4 etapes fins al 31/12/2027: [FULL-DE-RUTA.md](FULL-DE-RUTA.md). Veredicte: ordre i ritme correctes, 4 forats amb ajust proposat (**pendents d'aprovació de la Juli**): (1) «any contra any» i «fa un any avui» necessiten l'històric 2025-26; (2) balanç de collita a revisar el 31/01/2028; (3) descobrir l'hort ja al gener; (4) treure les oliveres del sogre i fer opcional/mínima la lupa 3D.
+- A verificar: Hostinger Node.js/MySQL, persistència a l'iPhone, renovació Hostinger 17/11/2027, crèdits de Claude, i que el pare vulgui apuntar al mòbil.
