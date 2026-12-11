@@ -47,7 +47,8 @@ _11/12/2026 · Proposta pendent d'aprovació · Fita: **28/02/2027** · Context:
 - **A** (4-10/1): registrar una operació al mòbil (tipus, data, cost, nota) i veure-la al PC.
 - **B** (8-12/1): pluviòmetre en un toc + temperatura d'Open-Meteo.
 - **C** (11-17/1): fotos sense GPS + nota sobre l'operació anterior.
-- **D** (11-17/1): fitxa de l'espai, biblioteca i estat fenològic (llista de l'olivera).
+- **D** (11-17/1): **crear un espai sense mapa** (formulari: nom, cultiu, nombre d'arbres, marc, plantació, reg, varietat), **també des del mòbil**; fitxa de l'espai, biblioteca i estat fenològic (llista de l'olivera). El mapa 3D és opcional: l'espai s'hi pot situar després.
+- **Llistes generals:** operacions, productes i estats amb valors per defecte, botó «+ Otra» per crear-ne de propis, i les bàsiques es poden amagar (no esborrar).
 - **E** (15-17/1): instal·lar-la a l'iPhone; proves a l'iPhone i a l'Android reals.
 
 **1.6 Llançament**
