@@ -52,7 +52,8 @@ export default function (E) {
 
   function renderGuide() {
     const el = $('guide'); document.body.classList.toggle('guideoff', E.G.off);
-    if (E.G.off) { const nm = load('finca3d.v13.nombre', ''); el.innerHTML = nm ? `<div class="fName">${E.esc(nm)}</div>` : ''; return; }
+    if (E.G.off) { const nm = load('finca3d.v13.nombre', ''); el.innerHTML = `<button class="fName${nm ? '' : ' empty'}" id="fNameB" title="Cambiar el nombre de la finca">${nm ? E.esc(nm) : 'Ponle nombre a tu finca'}<i aria-hidden="true">✎</i></button>`;
+      $('fNameB').onclick = () => E.openNameDlg(true); return; }
     const cur = E.curStep(), nd = E.REQ().filter(E.resolved).length; if (E.openStep == null && cur) E.openStep = cur.n;
     const isMin = E.G.min ?? true; el.classList.toggle('min', isMin);
     let h = `<button class="ghd" id="gHd" aria-expanded="${!isMin}"><b>Construye tu primera finca</b><span>${nd} de ${E.REQ().length}</span><i class="gmin">${isMin ? '▾' : '▴'}</i></button><button class="gX" id="gX" aria-label="Cerrar la guía" title="Cerrar la guía">×</button><div class="gbar"><i style="width:${nd/E.REQ().length*100}%"></i></div>${isMin ? '' : '<p class="gtip">Usa la foto satélite como guía: lo que queda es el dibujo. Aproximado es suficiente.</p>'}`

@@ -15,17 +15,18 @@ export default function (E) {
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="nmBack">Aún no</button><button class="btn pri" id="nmOk">Sí, terminada</button></div></div></div>`);
   $('nmBack').onclick = () => { $('nameDlg').hidden = true; };
   E.finish = () => { const v = $('nmIn').value.trim(); if (!v) { $('nmIn').focus(); return; } store('finca3d.v13.nombre', v); $('nameDlg').hidden = true;
+    if (E.G.fin) { E.renderGuide(); E.showToast(`Nombre cambiado a «${v}».`); return; }
     E.G.fin = true; E.G.off = true; E.wasOff = true; E.saveG(); E.renderGuide(); E.look(2); E.celebrate(v); E.setPlay(true); };
   $('nmOk').onclick = E.finish;
   $('nmIn').onkeydown = e => { if (e.key === 'Enter') E.finish(); };
     }],
   ];
 
-  function openNameDlg() { $('nameDlg').hidden = false; $('nmIn').value = load('finca3d.v13.nombre', '') || ''; setTimeout(() => $('nmIn').focus(), 50); }
+  function openNameDlg(rename) { if (rename === true) { $('nmOk').textContent = 'Guardar'; $('nameDlg').querySelector('h2').textContent = 'Nombre de la finca'; } $('nameDlg').hidden = false; $('nmIn').value = load('finca3d.v13.nombre', '') || ''; setTimeout(() => $('nmIn').focus(), 50); }
 
   // ---- animación final: todo brota desde el suelo, salen flores y la cámara da una vuelta a la finca
   function celebrate(name) {
-    const done = () => E.showToast(`«${name}» guardada. Así queda tu finca. Puedes seguir editándola cuando quieras.`);
+    const done = () => E.showToast(`«${name}» guardada. Ahora empieza la gestión: lo que se hace en cada bancal, mes a mes. Puedes volver a editar la finca cuando quieras.`);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { E.flyTo(E.dronePose(), 1); done(); return; }
     const fc = centroid(E.fincaRing), R0 = Math.max(20, ...E.fincaRing.map(([x, z]) => Math.hypot(x - fc[0], z - fc[1]))), yC = E.heightAt(fc[0], fc[1]);
     // qué brota: marcas (casas, árboles, agua…) y extras (vallas, invernaderos, muros sueltos)
