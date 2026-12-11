@@ -29,3 +29,7 @@ Les idees més potents per a la finca venen de fora: **tasques que es repeteixen
 - https://support.strava.com/en-us/articles/15401959-your-year-in-sport
 - https://linear.app/features/level-up
 - Day One: https://apps.apple.com/us/app/day-one/id1055511498 (la pàgina no s'ha pogut llegir avui)
+
+## Referència de la Juli per a «Explorar altres finques» (11/12/2026)
+**TradingView · Ideas de la comunidad** (es.tradingview.com/ideas): graella de targetes, cadascuna amb la imatge del gràfic, un títol, un resum de 2-3 línies, l'autor, la data, els comentaris i els «m'agrada». Pestanyes «Populares» i «Selecciones de los editores», i filtres (totes les idees / només vídeos).
+→ Per a nosaltres: cada targeta seria una idea d'una altra finca (per exemple, la rotació d'un bancal o una prova de tapar la fruita), amb la seva captura 3D o una foto, el resum i els resultats. **Després de la fita 1.** Privacitat: mai la ubicació, i les fotos sense GPS.
