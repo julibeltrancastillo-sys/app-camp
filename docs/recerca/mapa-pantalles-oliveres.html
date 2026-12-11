@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de pantalles · Diari de les oliveres</title>
+<meta name="claude:search" content="Mapa de pantalles (arquitectura de la informació) d'una app mòbil per portar el diari d'una finca d'arbres. Mostra principis de disseny, seccions, el flux d'apuntar, esbossos de pantalles de mòbil, la versió d'ordinador i les decisions pendents. Semblant a un sitemap o diagrama de navegació amb wireframes.">
+<style>
+:root{--bg:#f6f4ee;--c:#fff;--ink:#1f2a20;--m:#69725f;--l:#ddd8c8;--g:#3f6b3a;--g2:#e4eedc;--o:#a8661a;--o2:#f7ead3;--b:#2f6a8f;--b2:#dcebf3}
+@media(prefers-color-scheme:dark){:root{--bg:#161a15;--c:#20261f;--ink:#eef0e8;--m:#a3ab9d;--l:#353d33;--g:#8fc287;--g2:#26351f;--o:#e0a857;--o2:#3a2f1d;--b:#7fbbe0;--b2:#1f3342}}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px 16px 60px;max-width:1000px}
+h1{font-size:26px;margin:6px 0 2px;letter-spacing:-.01em}
+h2{font-size:20px;margin:36px 0 6px;padding-top:12px;border-top:1px solid var(--l)}
+h3{font-size:16px;margin:0 0 6px}
+.m{color:var(--m);font-size:14px}
+.box{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin:8px 0}
+.g{border-color:var(--g);background:var(--g2)}.o{border-color:var(--o);background:var(--o2)}.b{border-color:var(--b);background:var(--b2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+ul{margin:4px 0 0;padding-left:18px}li{margin:3px 0;font-size:15px}
+.arrow{color:var(--m);text-align:center;font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:4px;vertical-align:1px}
+.tag.new{color:var(--o)}.tag.rec{color:var(--g)}.tag.pare{color:var(--b)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow .s{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:6px 10px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--c)}td,th{border:1px solid var(--l);padding:7px 8px;text-align:left;vertical-align:top}th{background:var(--g2)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.tabs div{background:var(--g);color:#fff;border-radius:10px;padding:9px 2px;text-align:center;font-weight:600;font-size:14px}
+@media(prefers-color-scheme:dark){.tabs div{color:#111}}
+.phones{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
+.ph{flex:none;width:230px;scroll-snap-align:start}
+.ph .cap{font-size:13px;color:var(--m);margin-top:6px}
+.scr{height:440px;border:8px solid #2a2f28;border-radius:30px;background:#f6f4ee;color:#1f2a20;overflow:hidden;display:flex;flex-direction:column;font-size:11px;line-height:1.35}
+.scr .top{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 4px;font-weight:700;font-size:13px}
+.scr .sy{font-size:9px;font-weight:600;padding:2px 6px;border-radius:99px;background:#e4eedc;color:#3f6b3a}
+.scr .sy.off{background:#f7ead3;color:#a8661a}
+.scr .bd{flex:1;padding:4px 10px;overflow:hidden;position:relative}
+.scr .nv{display:flex;justify-content:space-around;border-top:1px solid #ddd8c8;background:#fff;padding:6px 0 8px;font-size:9px;color:#69725f}
+.scr .nv b{color:#3f6b3a}
+.k{background:#fff;border:1px solid #e3dfd2;border-radius:10px;padding:7px 8px;margin:5px 0}
+.k .t{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#69725f}
+.big{font-size:18px;font-weight:700}
+.fab{position:absolute;right:10px;bottom:8px;background:#3f6b3a;color:#fff;border-radius:99px;padding:8px 12px;font-weight:700;font-size:11px;box-shadow:0 3px 8px #0003}
+.ch{display:inline-block;border:1px solid #ddd8c8;border-radius:99px;padding:3px 8px;margin:2px 2px 0 0;background:#fff;font-size:10px}
+.ch.on{background:#3f6b3a;color:#fff;border-color:#3f6b3a}
+.gr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.gr div{background:#fff;border:1px solid #e3dfd2;border-radius:9px;padding:8px 4px;text-align:center;font-size:10px}
+.gr div i{display:block;font-style:normal;font-size:16px}
+.gr div.on{outline:2px solid #3f6b3a;background:#e4eedc}
+.stg{display:flex;gap:2px;margin-top:4px}.stg span{flex:1;height:6px;border-radius:2px;background:#e3dfd2}.stg span.on{background:#a8661a}
+.plan{display:grid;gap:3px;background:#efe9d8;border-radius:10px;padding:8px;border:1px dashed #b9b19a}
+.plan i{width:100%;aspect-ratio:1;border-radius:50%;background:#7c9a5e;display:block}
+.plan i.e{background:transparent}.plan i.s{background:#a8661a;outline:2px solid #1f2a20}.plan i.x{background:#c9c2ad}
+.btn{background:#3f6b3a;color:#fff;border-radius:10px;text-align:center;padding:8px;font-weight:700;margin-top:6px}
+.side{display:grid;grid-template-columns:170px 1fr;border:1px solid var(--l);border-radius:14px;overflow:hidden;background:var(--c)}
+.side .sb{background:#1f2a20;color:#e9ecdf;padding:12px;font-size:14px}.side .sb div{padding:5px 0}.side .sb .on{color:#b8d9a8;font-weight:700}
+.side .mn{padding:12px}
+.side .tb{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--m);border-bottom:1px solid var(--l);padding-bottom:8px;margin-bottom:8px}
+@media(max-width:600px){.side{grid-template-columns:1fr}.side .sb{display:flex;flex-wrap:wrap;gap:10px}}
+.dec{counter-reset:d}.dec .box{position:relative;padding-left:44px}
+.dec .box:before{counter-increment:d;content:counter(d);position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+@media(prefers-color-scheme:dark){.dec .box:before{color:#111}}
+.toc a{color:var(--g);text-decoration:none;margin-right:12px;font-size:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<h1>Mapa de pantalles · Diari de les oliveres</h1>
+<p class="m">Versió definitiva per aprovar · 11/12/2026 · fita 1 (28/02/2027). Revisat contra els àudios i els 3 fulls del pare, les teves respostes al guió i els teus esbossos. Els noms de pantalla són provisionals (vegeu la decisió 5).</p>
+
+<div class="box o"><b>En 4 línies.</b> Tot penja de la <b>Finca → Zones</b>. El mòbil és la cara principal: 5 pestanyes i un botó gran <b>＋ Apuntar</b> que en 3-4 tocs desa una feina, també sense internet. El PC és la mateixa app amb més espai: taula, calendari i gràfics. Al final hi ha <b>7 decisions</b>, totes amb recomanació; si hi estàs d'acord, n'hi ha prou amb «sí a tot».</div>
+<p class="toc"><a href="#principis">Principis</a><a href="#dades">Dades</a><a href="#inici">Primer ús</a><a href="#mobil">Mòbil</a><a href="#apuntar">Apuntar</a><a href="#planol">Plànol</a><a href="#pc">PC</a><a href="#casos">Casos</a><a href="#decisions">Decisions</a></p>
+
+<h2 id="principis">1. Principis: fàcil i bonic</h2>
+<div class="cols">
+ <div class="box"><h3>Fàcil</h3><ul>
+  <li><b>3-4 tocs</b> per apuntar el més habitual; tot el que és opcional queda plegat.</li>
+  <li>L'app <b>recorda i proposa</b>: data d'avui, última zona, etapa actual, unitat de la feina, producte de l'última vegada.</li>
+  <li>Botons grans (mín. 56 px), tot a l'abast del polze, <b>una mà i amb guants</b>.</li>
+  <li><b>Mai bloqueja</b>: sense internet desa al mòbil i envia després, sense preguntar.</li>
+  <li>Només són obligatoris la zona i la feina. La resta és una opció.</li>
+ </ul></div>
+ <div class="box"><h3>Bonic</h3><ul>
+  <li>Estil sobri de terra: verd oliva, ocre, crema; <b>res que sembli IA</b> (sense degradats ni emojis com a icones a l'app final).</li>
+  <li>Una <b>icona i un color per grup de feina</b> (sòl, poda, adob, reg, sanitat…), iguals a tot arreu.</li>
+  <li><b>Les fotos manen</b>: el diari i la zona es poden mirar com un àlbum de l'evolució de la finca <span class="tag pare">pare</span>.</li>
+  <li>Cada zona té <b>portada</b>: la seva forma amb els arbres o una foto triada.</li>
+  <li>Text gran i contrast alt per llegir <b>amb sol</b>; mode fosc automàtic.</li>
+ </ul></div>
+</div>
+
+<h2 id="dades">2. Com s'organitza la informació</h2>
+<p>Tres preguntes i un lloc per a cada una: <b>on</b> (Zones), <b>quan</b> (Diario i Hoy) i <b>quant</b> (Clima i Estadístiques). Les fitxes donen context.</p>
+<div class="box">
+ <h3>Finca <span class="m">· nom, ubicació privada (només per al clima), persones</span></h3>
+ <div class="arrow">↓</div>
+ <div class="box g"><h3>Zones <span class="m">· tipus: Finca entera / Bancal / Parcela / Sector / + Otra · nom lliure · portada</span></h3>
+  <div class="arrow">↓ cada zona té</div>
+  <div class="cols">
+   <div class="box"><h3>Arbres</h3><div class="m">En <b>grups</b>: cultiu, varietat, nombre, edat o «Ya estaban al comprar», marc, reg. Ex.: 58 adultes + 4 de planter del 2024. <b>Plànol</b> opcional.</div></div>
+   <div class="box"><h3>Campanyes</h3><div class="m">Una per any. <b>Etapes BBCH</b> amb noms planers (brotació → repòs) i la data en què s'hi entra. Acaba amb la collita; Elaboració i Venta, opcionals.</div></div>
+   <div class="box"><h3>Registres</h3><div class="m">Feina, collita, observació o incidència. Data, cost ± €, quantitat, producte, nota, fotos, etapa, <b>valoració de l'anterior</b>, autor automàtic. Afecta tota la zona, un grup o uns arbres.</div></div>
+  </div></div>
+ <div class="cols">
+  <div class="box b"><h3>Clima</h3><div class="m">Per finca: pluja, màx. i mín. automàtiques; la lectura pròpia mana («Medido»). Pluja + reg = aigua total.</div></div>
+  <div class="box b"><h3>Fichas</h3><div class="m"><b>Abonos</b> i <b>Tratamientos</b> (nom, per a què, dosi, com es prepara, termini de seguretat) amb 2-3 d'exemple, i <b>Variedades</b> <span class="tag pare">pare</span>.</div></div>
+  <div class="box b"><h3>Pendientes <span class="tag new">nou</span></h3><div class="m">El que toca fer: una vegada o cada any («cobre a l'octubre»). En fer-ho, 1 toc i es converteix en registre.</div></div>
+ </div>
+</div>
+
+<h2 id="inici">3. Primer ús (2 minuts)</h2>
+<div class="flow"><span class="s">1 Entrar (correu)</span>→<span class="s">2 Nom de la finca</span>→<span class="s">3 Primera zona amb plantilla: Olivar / Viña / Almendros / Frutales / + Otra</span>→<span class="s">4 Quants arbres i edat</span>→<span class="s">5 «Apunta la primera feina»</span></div>
+<p class="m">La plantilla omple la llista de feines, les etapes i les unitats adequades al cultiu. Ubicació opcional i privada (només per al clima automàtic). Si ja s'ha dibuixat la finca a l'editor 3D, les zones s'hi poden importar.</p>
+
+<h2 id="mobil">4. Mòbil: la cara principal</h2>
+<div class="tabs"><div>Hoy</div><div>Diario</div><div>Zonas</div><div>Clima</div><div>Más</div></div>
+<p class="m">A dalt, sempre: nom de la finca i estat de connexió («2 por enviar»). Botó flotant <b>＋ Apuntar</b> a totes les pestanyes. Llisca els esbossos cap a la dreta.</p>
+
+<div class="phones">
+ <div class="ph"><div class="scr"><div class="top">La finca <span class="sy off">● 2 por enviar</span></div><div class="bd">
+  <div class="k"><div class="t">Pendiente</div>Cobre post-cosecha · Olivar<div style="text-align:right;color:#3f6b3a;font-weight:700">Hecho ✓</div></div>
+  <div class="k"><div class="t">Olivar · etapa</div><span class="big">Reposo</span> <span style="color:#69725f">BBCH 9</span><div class="stg"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div></div>
+  <div class="gr" style="grid-template-columns:1fr 1fr"><div><span class="big">14°</span><br>/ 4° · 0 mm</div><div><span class="big">12 mm</span><br>mañana · 70 %</div></div>
+  <div class="k"><div class="t">Último</div>✂ Poda · Olivar · ayer<br>💧 Lluvia 25 mm · lun</div>
+  <div class="fab">＋ Apuntar</div></div>
+  <div class="nv"><b>Hoy</b><span>Diario</span><span>Zonas</span><span>Clima</span><span>Más</span></div></div>
+  <div class="cap"><b>Hoy</b>: què toca, en quina etapa som, el temps i el que s'ha fet.</div></div>
+
+ <div class="ph"><div class="scr"><div class="top">Apuntar <span style="font-weight:400;color:#69725f">1 / 2</span></div><div class="bd">
+  <div><span class="ch on">Olivar</span><span class="ch">Almendros</span><span class="ch">Hoy ▾</span></div>
+  <div style="margin:8px 0 4px;color:#69725f">Más usadas</div>
+  <div class="gr"><div class="on"><i>💧</i>Riego</div><div><i>🧪</i>Tratam.</div><div><i>✂</i>Poda</div><div><i>🌧</i>Lluvia</div><div><i>🫒</i>Cosecha</div><div><i>📷</i>Nota/foto</div></div>
+  <div style="margin:8px 0 4px;color:#69725f">Todas por grupo ▾</div>
+  <div class="gr"><div>Suelo</div><div>Abonado</div><div>Sanidad</div></div>
+  </div><div class="nv"><span>Cancelar</span></div></div>
+  <div class="cap"><b>Apuntar, pas 1</b>: zona i data ja triades; les feines més usades a dalt.</div></div>
+
+ <div class="ph"><div class="scr"><div class="top">Tratamiento <span style="font-weight:400;color:#69725f">2 / 2</span></div><div class="bd">
+  <div class="k"><div class="t">¿Funcionó el anterior? (12 nov)</div><span class="ch">Sí</span><span class="ch on">Regular</span><span class="ch">No</span></div>
+  <div class="k"><div class="t">Producto</div>Cobre ▾ · <b>120 l</b> de caldo</div>
+  <div class="k"><div class="t">Coste</div>− 18 €</div>
+  <div class="k"><div class="t">Etapa</div>Reposo ✓ <span style="color:#69725f">(tocar para cambiar)</span></div>
+  <div class="k">📷 📷 ＋ &nbsp; · &nbsp; Nota…</div>
+  <div style="color:#69725f;font-size:10px">⚠ Plazo de seguridad: 15 días</div>
+  <div class="btn">Guardar</div>
+  </div></div>
+  <div class="cap"><b>Apuntar, pas 2</b>: tot ve proposat; només cal tocar «Guardar».</div></div>
+
+ <div class="ph"><div class="scr"><div class="top">Olivar <span class="sy">Bancal</span></div><div class="bd">
+  <div><span class="ch on">Resumen</span><span class="ch">Árboles</span><span class="ch">Fotos</span><span class="ch">Diario</span></div>
+  <div class="k"><div class="t">Campaña 2026</div><div class="gr" style="grid-template-columns:1fr 1fr;margin-top:4px"><div><span class="big">1.000</span><br>kg</div><div><span class="big">18 %</span><br>rendim.</div><div><span class="big">180 l</span><br>aceite</div><div><span class="big">−158 €</span><br>balance</div></div></div>
+  <div class="k"><div class="t">Agua total</div><b>312 l/m²</b> · lluvia 224 + riego 88</div>
+  <div class="k"><div class="t">Etapas</div>Floración 3 may · Cosecha 2 nov</div>
+  </div><div class="nv"><span>Hoy</span><span>Diario</span><b>Zonas</b><span>Clima</span><span>Más</span></div></div>
+  <div class="cap"><b>Fitxa de zona</b>: la campanya d'un cop d'ull; pestanyes per a arbres, fotos i diari.</div></div>
+
+ <div class="ph"><div class="scr"><div class="top">Olivar · Árboles <span style="font-weight:400;color:#69725f">62</span></div><div class="bd">
+  <div class="plan" style="grid-template-columns:repeat(10,1fr)">
+   <i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i></i>
+   <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i><i class="e"></i><i class="e"></i>
+   <i></i><i></i><i></i><i></i><i class="x"></i><i></i><i></i><i class="s"></i><i class="e"></i><i class="e"></i>
+   <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i><i class="e"></i><i></i>
+   <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i>
+  </div>
+  <div style="margin-top:6px"><span class="ch on">3 elegidos</span> <span class="ch">Apuntar a estos</span></div>
+  <div style="color:#69725f;margin-top:6px;font-size:10px">verde: sano · ocre: elegido · gris: muerto o falta · pellizco para acercar</div>
+  </div><div class="nv"><span>Hoy</span><span>Diario</span><b>Zonas</b><span>Clima</span><span>Más</span></div></div>
+  <div class="cap"><b>Plànol d'arbres</b> (opcional): tocar per triar i apuntar-hi.</div></div>
+</div>
+<p class="m">Esbossos de baixa fidelitat per entendre l'ordre de la informació, amb dades inventades. L'aspecte final es decideix a la maqueta.</p>
+
+<div class="cols">
+ <div class="box"><h3>Hoy</h3><ul>
+  <li><b>Pendientes</b> d'aquesta setmana, amb «Hecho ✓» <span class="tag new">nou</span></li>
+  <li>Etapa actual de cada zona (tocar = canviar-la)</li>
+  <li>Temps d'avui + previsió de 3 dies; pluja d'ahir</li>
+  <li>Avisos: termini de seguretat, registres per enviar</li>
+  <li>Últimes feines</li>
+ </ul></div>
+ <div class="box"><h3>Diario</h3><ul>
+  <li>Llista per dies, amb fotos visibles; vista <b>Calendari</b> mensual</li>
+  <li>Cerca («poda», «cobre») i filtres: zona, grup de feina, any, només amb fotos</li>
+  <li>Detall: editar, duplicar («el mateix d'ahir»), esborrar amb desfer</li>
+ </ul></div>
+ <div class="box"><h3>Zonas</h3><ul>
+  <li>Targetes amb portada, etapa i darrera feina</li>
+  <li>Fitxa amb pestanyes: <b>Resumen · Árboles · Fotos · Diario</b></li>
+  <li>Resumen: campanya actual, aigua, balanç, dates d'etapes; campanyes anteriors a sota</li>
+  <li>Fotos: àlbum per dates de l'evolució de la zona <span class="tag pare">pare</span></li>
+  <li>＋ Nueva zona (formulari amb plantilla)</li>
+ </ul></div>
+ <div class="box"><h3>Clima</h3><ul>
+  <li>Setmana / mes / any; pluja acumulada de la campanya</li>
+  <li>Corregir un dia amb la teva lectura («Medido»)</li>
+  <li>Aigua total = pluja + reg, per zona</li>
+ </ul></div>
+ <div class="box"><h3>Más</h3><ul>
+  <li><b>Estadísticas</b> (vegeu la decisió 1)</li>
+  <li><b>Fichas</b>: Abonos, Tratamientos, Variedades</li>
+  <li><b>Pendientes</b>: crear i gestionar els repetitius</li>
+  <li><b>Personas</b>: convidar la parella del pare</li>
+  <li>Ajustes: feines visibles (amagar, + Otra), unitats, idioma</li>
+  <li>Exportar (CSV, JSON, fotos) i Copia de seguridad</li>
+  <li>Mapa 3D (opcional) · Ayuda</li>
+ </ul></div>
+ <div class="box g"><h3>Estadísticas: el que el pare vol saber</h3><ul>
+  <li>«Quan vaig podar l'any passat?»</li>
+  <li>Kg, rendiment i litres per campanya</li>
+  <li><b>Balanç</b>: despeses per grup de feina contra vendes (+ valor del consum propi, opcional)</li>
+  <li>Aigua, tractaments i adobs per campanya</li>
+  <li>Dates de cada etapa, any contra any</li>
+  <li>Acumulat des de l'inici de l'explotació</li>
+ </ul></div>
+</div>
+
+<h2 id="apuntar">5. ＋ Apuntar, en detall</h2>
+<div class="box g">
+ <div class="flow"><span class="s"><b>1</b> Zona i data (proposades) + feina</span>→<span class="s"><b>2</b> Detalls proposats</span>→<span class="s"><b>Guardar</b></span></div>
+ <ul style="margin-top:8px">
+  <li><b>Data</b>: Hoy per defecte; xips «Ayer» i «Otra» per apuntar-ho l'endemà <span class="tag pare">pare</span>.</li>
+  <li><b>Feina</b>: les 6 més usades a dalt; la resta per grups. «+ Otra» al final. Les que no fas s'amaguen a Ajustes.</li>
+  <li><b>A qui afecta</b>: tota la zona per defecte; «Elegir árboles» si hi ha plànol, o un grup.</li>
+  <li><b>Quantitat</b> amb unitat per feina (reg: litres o hores; adob: kg; tractament: litres de caldo; poda: hores).</li>
+  <li><b>Producte</b> (tractament i adob): tria'l de les fitxes o escriu-ne un de nou, i la fitxa es crea sola.</li>
+  <li><b>Cost ± €</b>, <b>nota</b> i <b>fotos</b> (es redueixen i se'ls treu el GPS).</li>
+  <li><b>Etapa</b>: la proposada és l'actual; tocar per canviar-la <span class="tag pare">pare</span>.</li>
+  <li><b>«¿Funcionó el anterior?»</b> Sí / Regular / No + nota, si hi ha una feina igual recent <span class="tag pare">pare</span> <span class="tag new">nou</span>.</li>
+  <li><b>Marcar como prueba</b> (plegat): per comparar més endavant <span class="tag new">nou</span>.</li>
+ </ul>
+ <p class="m">Variants pel mateix camí: <b>Lluvia</b> (un número i prou), <b>Etapa</b>, <b>Cosecha</b> (vegeu a sota) i <b>Nota/foto</b> (observació o incidència: gelada, pedra, plaga).</p>
+</div>
+<div class="cols">
+ <div class="box"><h3>Cosecha</h3><ul>
+  <li>Pot haver-hi <b>diversos dies</b> de collita, cada un amb els seus kg; la campanya els suma.</li>
+  <li>Kg · rendiment % · litres: n'omples 2 i l'app calcula el tercer.</li>
+  <li><b>Destino</b> repartible: Consumo propio / Regalo / Venta / + Otra. Preu només a Venta.</li>
+  <li>Avís si hi ha un tractament dins del termini de seguretat.</li>
+ </ul></div>
+ <div class="box"><h3>Sense internet</h3><ul>
+  <li>Es desa al mòbil a l'instant; a dalt surt «2 por enviar».</li>
+  <li>Quan torna la connexió s'envia sol, fotos incloses.</li>
+  <li>Consultar funciona amb l'última còpia («Actualizado hace 2 h»).</li>
+ </ul></div>
+</div>
+
+<h2 id="planol">6. Plànol d'arbres (opcional)</h2>
+<div class="cols">
+ <div class="box"><h3>Com es fa</h3><ul>
+  <li>Tries la <b>forma</b> de la zona (rectangle, quadrat, trapezi, L) perquè t'hi situïs.</li>
+  <li><b>Generar</b>: «8 files de 12», també al tresbolillo. Per a 5 o per a 200 és el mateix gest.</li>
+  <li><b>Retocar tocant</b>: treure on falta un arbre, afegir-ne de solts, deixar buits. Serveix per a files no del tot regulars, com les del pare.</li>
+  <li>Es mira com un mapa: de lluny per situar-te, <b>pessic</b> per acostar-te.</li>
+ </ul></div>
+ <div class="box"><h3>Per a què serveix</h3><ul>
+  <li>Triar arbres (tocar-los, o tota una fila) i apuntar-hi una feina o incidència.</li>
+  <li>Colors per estat: sa, amb incidència, mort o falta, prova.</li>
+  <li>Fitxa d'arbre: grup, edat, historial i fotos.</li>
+  <li>Al mòbil no s'arrossega mai; el «pinzell» és només al PC.</li>
+ </ul></div>
+</div>
+<div class="box o"><b>Sincer:</b> als àudios el pare diu que portar-ho arbre per arbre «és massa detall» i que fa la feina a tot el grup. El plànol és per a les excepcions (una malalta, una morta, una replantada). Per això és opcional i va després del bàsic (decisió 3).</div>
+
+<h2 id="pc">7. Ordinador: la mateixa app, més vista</h2>
+<div class="side">
+ <div class="sb"><div class="on">Hoy</div><div>Diario</div><div>Zonas</div><div>Clima</div><div>Estadísticas</div><div>Pendientes</div><div>Fichas</div><div>Mapa 3D</div><div>Ajustes</div><div style="opacity:.6;margin-top:8px">« plegar</div></div>
+ <div class="mn">
+  <div class="tb"><span>🔍 Buscar o ir a… (⌘K)</span><span>🔔 · Cuenta</span></div>
+  <div class="box"><b>Calendari a dalt</b> (setmana / mes / any / 5 anys) amb files que es poden afegir: temps, etapes, feines per zona. És el teu esbós.</div>
+  <div class="box"><b>Diario com a taula</b>: ordenar, filtrar, editar diverses files alhora, exportar.</div>
+  <div class="box"><b>Zonas</b> en pestanyes, amb la <b>lupa 3D</b> de la zona a dalt si hi ha mapa, i <b>comparar</b> en pantalla partida (zona contra zona, any contra any).</div>
+  <div class="box"><b>Estadísticas</b> amb gràfics grans, com TradingView: triar període, sèries, comparar.</div>
+  <div class="box"><b>Plànol</b> amb pinzell i arrossegar; <b>Mapa 3D</b> (l'editor actual), opcional.</div>
+ </div>
+</div>
+<p class="m">Regla: tot el que el pare necessita cada setmana es pot fer al mòbil. El PC només hi afegeix vista i eines.</p>
+
+<h2 id="casos">8. Casos reals: on és cada cosa</h2>
+<table>
+<tr><th>El pare vol…</th><th>Al mòbil</th><th>Tocs</th></tr>
+<tr><td>Apuntar 25 l del pluviòmetre</td><td>＋ Apuntar › Lluvia › 25 › Guardar</td><td>4</td></tr>
+<tr><td>Apuntar un tractament amb foto</td><td>＋ Apuntar › Tratamiento › 📷 › Guardar</td><td>4-5</td></tr>
+<tr><td>Apuntar avui el que va fer ahir</td><td>＋ Apuntar › Ayer › feina › Guardar</td><td>4</td></tr>
+<tr><td>Saber quan va podar l'any passat</td><td>Diario › cerca «poda»</td><td>2</td></tr>
+<tr><td>Quants kg i quin rendiment va tenir</td><td>Zonas › Olivar (Resumen)</td><td>2</td></tr>
+<tr><td>Si li surt a compte (despeses contra collita)</td><td>Zonas › Olivar › balanç (o Más › Estadísticas)</td><td>2-3</td></tr>
+<tr><td>Dir si el tractament anterior va funcionar</td><td>En apuntar el següent, la pregunta surt sola</td><td>1</td></tr>
+<tr><td>Veure com ha evolucionat la finca</td><td>Zonas › Olivar › Fotos</td><td>3</td></tr>
+<tr><td>Apuntar que 3 oliveres tenen plaga</td><td>Zonas › Olivar › Árboles › tocar 3 › Apuntar</td><td>6</td></tr>
+<tr><td>Recordar el cobre de cada octubre</td><td>Más › Pendientes › ＋ (cada año, octubre)</td><td>4</td></tr>
+<tr><td>Veure la fitxa d'un adob</td><td>Más › Fichas › Abonos</td><td>3</td></tr>
+<tr><td>Fer una còpia de seguretat</td><td>Más › Exportar</td><td>2</td></tr>
+</table>
+
+<h2>9. Fora de la fita 1</h2>
+<p>Avisos al mòbil (push), hort, comunitat i «tafanejar» altres finques, resum anual bonic per compartir, importar l'Excel del pare, models 3D i les oliveres del sogre.</p>
+
+<h2 id="decisions">10. Decisions per a tu</h2>
+<p class="m">Totes tenen recomanació. Pots respondre «sí a tot» o dir només els números que vulguis canviar.</p>
+<div class="dec">
+ <div class="box"><b>Estadístiques: dins «Más» al mòbil i secció pròpia al PC.</b> <span class="tag rec">recomano</span><div class="m">Les respostes ràpides (kg, balanç) ja surten a la fitxa de zona; els gràfics grans es llegeixen millor al PC. Alternativa: 6a pestanya al mòbil, però la barra queda massa justa per a dits amb guants.</div></div>
+ <div class="box"><b>La campanya viu dins la fitxa de zona, i «Hoy» és la pantalla d'inici.</b> <span class="tag rec">recomano</span><div class="m">Menys pantalles, i Hoy respon «què passa i què toca». Alternativa: pestanya Campaña pròpia; seria útil si el pare tingués moltes zones.</div></div>
+ <div class="box"><b>Plànol d'arbres: al final de la fita (febrer) si hi ha temps; si no, el primer després.</b> <span class="tag rec">recomano</span><div class="m">El pare treballa per grups; el plànol és per a excepcions. Cost: uns 3-4 dies (SUPOSAT). Risc si s'avança: endarrereix apuntar, que és el que dona la fita.</div></div>
+ <div class="box"><b>«Pendientes» simples dins la fita: d'una vegada o cada any, visibles a Hoy, sense avisos push.</b> <span class="tag new">nou</span> <span class="tag rec">recomano</span><div class="m">És el «què toca» del dilluns del pare. Cost: 1-2 dies (SUPOSAT). Sense això, l'app només mira enrere.</div></div>
+ <div class="box"><b>Idioma: català i castellà des del primer dia, amb català per defecte.</b> <span class="tag new">nou</span> <span class="tag rec">recomano</span><div class="m">Les instruccions del projecte diuen «primer en català», però l'editor i aquests esbossos estan en castellà. Fer-ho des del principi costa poc (tots els textos en un fitxer per idioma); fer-ho després vol dir repassar-ho tot.</div></div>
+ <div class="box"><b>Dues persones a la mateixa finca des de la fita 1 (el pare i la seva parella).</b> <span class="tag new">nou</span> <span class="tag rec">recomano</span><div class="m">Treballen el camp junts i ella té iPhone. Convidar per correu, mateixes dades, autor automàtic. Va al pas 1 (comptes). Alternativa: un sol compte compartit; és més simple, però no se sap qui ha apuntat què.</div></div>
+ <div class="box"><b>Fichas amb 2-3 exemples ja omplerts (adobs i tractaments habituals de l'olivar), marcats «Ejemplo».</b> <span class="tag rec">recomano</span><div class="m">Ho demana el pare: començar amb alguna cosa i anar-ho omplint. Les dosis d'exemple són orientatives i les ha de validar ell.</div></div>
+</div>
+
+<p class="m">Quan ho aprovis: maqueta clicable del mòbil seguint aquest mapa, i el pare hi prova 3 coses: apuntar un tractament amb foto, apuntar 25 l de pluja i trobar quan va podar.</p>
+</body>
+</html>
