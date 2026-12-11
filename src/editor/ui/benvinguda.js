@@ -20,7 +20,7 @@ export default function (E) {
   if (localStorage.getItem('finca3d.tras-borrar')) { localStorage.removeItem('finca3d.tras-borrar'); setTimeout(welcome, 1200); }   // tras «Borrar todo» se vuelve al principio
   E.wasFin = E.G.fin;
   E.wasOff = E.G.off;
-  E.checkFin = () => { if (E.G.off && !E.wasOff) { E.look(2); E.showToast('Ahora ves tu finca en modo juego. Puedes seguir editando cuando quieras.'); } E.wasOff = E.G.off; };
+  E.checkFin = () => { if (E.G.off && !E.wasOff) { E.look(2); E.showToast('Ahora ves «Mi finca», tu dibujo limpio. Puedes seguir editando cuando quieras.'); } E.wasOff = E.G.off; };
     }],
   ];
 

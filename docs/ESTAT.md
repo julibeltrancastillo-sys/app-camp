@@ -81,3 +81,4 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 - Ajustes: «Borrar todo lo dibujado» (manté la finca triada i torna a la benvinguda) i «Reiniciar demo» (abans «Volver a empezar»). Agua: botó «Regadío (próximamente)». Lugares: placeholder amb exemples.
 - Checklist per a testers: `/mnt/project-files/proves/checklist-tester.md` (no és al repo).
 - Pendent de verificar: mode rápido amb una finca real de principi a fi, mòbil real.
+- 11/12 (nit): «Juego» s'anomena ara **«Mi finca»** (decisió de Juli). Botó **«Gestión»** a la barra de dalt: obre una vista prèvia inventada i desenfocada d'un dashboard (tasques, cultius per mes, aigua, calendari) amb «Próximamente»; la finca es veu en un recuadre amb captura del 3D. Barra Editar/Guardar/Gestión/He terminado arreglada al mòbil (a baix, sobre el dock).

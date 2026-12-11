@@ -36,11 +36,11 @@ export default function (E) {
     [1812, () => {
   // ---- vista Satélite / Juego, siempre a mano
   E.KEY_LOOK = 'finca3d.v12.look';
-  document.body.insertAdjacentHTML('beforeend', `<div id="lookT" class="card" role="group" aria-label="Aspecto"><button class="btn sm" data-lk="0">Satélite</button><button class="btn sm" data-lk="2">Juego</button></div>
+  document.body.insertAdjacentHTML('beforeend', `<div id="lookT" class="card" role="group" aria-label="Aspecto"><button class="btn sm" data-lk="0">Satélite</button><button class="btn sm" data-lk="2">Mi finca</button></div>
     <div id="coachB" class="card"></div><div id="xLayer"></div><div id="delTip" class="card"></div>
     <div id="welcome" hidden><div class="wl card"><div id="wLoad"><div class="spin"></div><b>Dibujando tu finca…</b></div>
       <div id="wCard" hidden><h2>Así se verá tu finca</h2><p>Es un dibujo hecho con el relieve real de tu terreno. Para dibujar, la guía usa la <b>foto satélite</b> como ayuda; lo que se queda es el dibujo. No hace falta que sea exacto.</p>
-      <p class="note">Puedes cambiar cuando quieras con el botón <b>Satélite / Juego</b> de arriba.</p>
+      <p class="note">Puedes cambiar cuando quieras con el botón <b>Satélite / Mi finca</b> de arriba.</p>
       <h3 class="wq">¿Cómo quieres montar tu finca?</h3>
       <div class="wmodes"><button class="wm" id="wGo" data-mode="rapido"><b>Modo rápido</b><span>Solo el límite y los huertos. Para empezar enseguida.</span><i aria-hidden="true">Límite · Bancales · Zonas de cultivo</i></button>
       <button class="wm" id="wGoFlex" data-mode="flexible"><b>Modo flexible</b><span>Con caminos, lugares, agua y todos los detalles.</span><i aria-hidden="true">Todo el terreno y la finca</i></button></div>
