@@ -17,7 +17,9 @@ export default function (E) {
   E.maskPaths = () => E.paths;
   E.savePaths = () => store(E.KEY_P, E.paths);
   E.pathMat = new THREE.MeshStandardMaterial({color:0xd9c7a0, roughness:1, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2});
-  E.stepMat = new THREE.MeshStandardMaterial({color:0xc2b292, roughness:.9});
+  // escalones de piedra: huella clara, contrahuella y laterales más oscuros
+  { const tread = new THREE.MeshStandardMaterial({color:0xdcd2ba, roughness:.95}), riser = new THREE.MeshStandardMaterial({color:0xa09478, roughness:1}), side = new THREE.MeshStandardMaterial({color:0x8b806a, roughness:1});
+    E.stepMat = [riser, riser, tread, side, side, side]; }
   E.unitBox = new THREE.BoxGeometry(1, 1, 1);
   E.pObjs = new Map(); E.pLayer = new THREE.Group();
   E.scene.add(E.pLayer);

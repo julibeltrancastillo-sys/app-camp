@@ -58,3 +58,12 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 - Els mòduls de l'editor encara no tenen tipus i comparteixen molt estat (`E`): un canvi en una eina pot afectar-ne una altra. Mitigació: prova de fum a cada PR i tipar-los un a un.
 - La prova automàtica usa un navegador sense targeta gràfica: no veu rendiment ni tacte. Cal prova en aparells reals.
 - Les dades de prova (relleu, foto) són de la zona de prova de 600 × 600 m; l'app real necessitarà un servidor per consultar Catastro i IGN.
+
+
+## 11/12 (tarda) · Tanda d'aspecte, part 1 (PR #4, sense publicar a l'artefacte)
+- Benvinguda amb imatge aèria 3D real (`public/data/hero.jpg`, fora del repo; si falta, torna al dibuix SVG).
+- Nom de finca gran i editable (a dalt a l'esquerra) + missatge final «ahora empieza la gestión».
+- Arbres de decorat: dins del límit només desapareixen quan s'edita el límit (decisió de Juli).
+- Animació final sense flors: els espais (zones) apareixen un a un i després la resta.
+- Camí amb ombra, vora i firme; escales de pedra (graó clar, contrapetjada fosca); guia amb colors per estat i secció.
+- Pendent: mode Juego net (parcel·la sense petits arbres), murs/talús (veure editor-murs-terreny), validació visual de Juli de camí/escales.

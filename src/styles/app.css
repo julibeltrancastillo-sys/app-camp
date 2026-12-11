@@ -374,3 +374,11 @@ body.lighttool #trayT{display:none}body.lighttool #tl{gap:6px}body.lighttool #tl
 .obrand{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin:4px 0 -6px}
 .ochips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .ochips li{font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--chip);color:var(--ink)}
+/* guía: colores por estado y por sección */
+.gbar i{background:linear-gradient(90deg,var(--acc),#7aa24b)}
+.gsec{display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.gsec::before{content:"";width:10px;height:10px;border-radius:3px;background:#a58b5c}
+.gsec.z::before{background:#5f8a3a}
+.gm.done{background:light-dark(#f1f6e8,#1f2a1a);border-color:light-dark(#cfe0b8,#34482a)}
+.gm.now{background:light-dark(#fff6ee,#2a2018)}
+.gm:not(.done):not(.now) .st{border-color:light-dark(#cfc6b4,#4a4538)}

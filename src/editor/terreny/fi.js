@@ -114,7 +114,11 @@ export default function (E) {
     E.ptx.clearRect(0, 0, E.paintCv.width, E.paintCv.height); E.ptx.lineJoin = E.ptx.lineCap = 'round';
     if (!E.HID.z) E.zones.forEach(z => { if (z.ring.length < 3) return; path(z.ring, true); E.ptx.globalAlpha = .45; E.ptx.fillStyle = z.color; E.ptx.fill(); E.ptx.globalAlpha = 1; E.ptx.strokeStyle = z.color; E.ptx.lineWidth = .6*sx; E.ptx.stroke(); });
     if (!E.HID.p) E.maskPaths().forEach(q => { if (q.kind === 'escales' || q.pts.length < 2) return; const w = E.corridor(q).w; path(q.pts, false);
-      E.ptx.globalAlpha = .35; E.ptx.strokeStyle = '#b89f74'; E.ptx.lineWidth = (w + .7)*sx; E.ptx.stroke(); E.ptx.globalAlpha = .95; E.ptx.strokeStyle = q.kind === 'cotxe' ? '#cdb991' : '#d8c59c'; E.ptx.lineWidth = w*sx; E.ptx.stroke(); });
+      E.ptx.lineCap = E.ptx.lineJoin = 'round';
+      E.ptx.globalAlpha = .18; E.ptx.strokeStyle = '#6b5a36'; E.ptx.lineWidth = (w + 1.6)*sx; E.ptx.stroke();   // sombra suave de los bordes
+      E.ptx.globalAlpha = .75; E.ptx.strokeStyle = '#a58b5c'; E.ptx.lineWidth = (w + .55)*sx; E.ptx.stroke();   // borde de tierra
+      E.ptx.globalAlpha = .98; E.ptx.strokeStyle = q.kind === 'cotxe' ? '#d2bf96' : '#dcc9a0'; E.ptx.lineWidth = w*sx; E.ptx.stroke();   // firme
+      E.ptx.globalAlpha = .45; E.ptx.strokeStyle = '#efe2c0'; E.ptx.lineWidth = w*.5*sx; E.ptx.stroke(); E.ptx.globalAlpha = 1; });
     E.outCat().forEach(poly => { E.ptx.beginPath(); poly.forEach(r => r.forEach(([x, z], i) => { const X = (x - G.x0)*sx, Y = (z - G.z0)*sz; i ? E.ptx.lineTo(X, Y) : E.ptx.moveTo(X, Y); })); E.ptx.closePath();
       E.ptx.globalAlpha = .28; E.ptx.fillStyle = '#f3e3c3'; E.ptx.fill('evenodd'); E.ptx.globalAlpha = .55; E.ptx.fillStyle = E.stripes(sx); E.ptx.fill('evenodd'); E.ptx.globalAlpha = 1; });
     if (E.hiRing) { path(E.hiRing, true); E.ptx.globalAlpha = .16; E.ptx.fillStyle = '#ff8a3d'; E.ptx.fill(); E.ptx.globalAlpha = 1; E.ptx.strokeStyle = '#ff8a3d'; E.ptx.lineWidth = .3*sx; E.ptx.stroke(); }
