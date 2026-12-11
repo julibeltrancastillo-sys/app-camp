@@ -67,3 +67,10 @@ Prova de la Juli i del seu pare al Mac amb la versió publicada; recollir què f
 - Animació final sense flors: els espais (zones) apareixen un a un i després la resta.
 - Camí amb ombra, vora i firme; escales de pedra (graó clar, contrapetjada fosca); guia amb colors per estat i secció.
 - Pendent: mode Juego net (parcel·la sense petits arbres), murs/talús (veure editor-murs-terreny), validació visual de Juli de camí/escales.
+
+## 11/12 · Murs i talús: arreglat el problema de fons (PR #4)
+- Causa: cada bancal aplicava el seu talús per separat, en ordre, retallant el veí; la línia compartida acabava amb l'alçada del de baix i el de dalt a 0,5 m → un penya-segat que el terreny pinta de pedra. A més, el talús s'aturava a 7 m i la malla fina només tenia 8 m de marge fora de la finca.
+- Solució: un sol càlcul d'**envolupant** per a tota la finca (`talEnvelope` a `src/editor/terreny/fi.js`). La línia dibuixada és la vora de dalt; el talús (1:1,5) ocupa el bancal de baix; el terreny natural es retalla i s'omple. No depèn de l'ordre. Marge de la malla fina: 30 m, amb transició suau al terreny real.
+- Conseqüència a explicar: amb desnivells grans el talús «es menja» part del bancal de baix (7 m → 10,5 m de talús). Per a desnivells grans, el mur de pedra no ocupa espai.
+- Talussos i vessants es pinten d'un verd més groguenc en mode Juego perquè es llegeixin els bancals.
+- Verificat amb un cas controlat (7 i 13 m) i captures; no verificat amb la finca real de Juli ni en mòbil.
