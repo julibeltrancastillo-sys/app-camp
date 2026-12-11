@@ -1,70 +1,84 @@
-# Camí fins a la fita 1 (28/02/2027)
-_Proposta de l'11/12/2026 · Fil «Replantejar el camí de l'app» · Estat: **pendent d'aprovació de la Juli**._
-Base: la visió de la Juli d'aquest dia i els reculls [hort i finca](inspiracio-apps-hort-finca.md) i [altres sectors](inspiracio-apps-altres-sectors.md).
+# Camí fins a la fita 1 (28/02/2027) · v2
+_11/12/2026 (nit) · Fil «Replantejar el camí de l'app» · Estat: **pendent d'aprovació de la Juli**. Substitueix la v1 del mateix dia._
+Fonts: visió i esbossos de la Juli (11/12), [idees del pare](https://claude.ai/artifact/SpKtuvbWqr1QeRtqzcaKei) (àudios + 3 fulls, 11/12), [inspiració hort i finca](inspiracio-apps-hort-finca.md), [altres sectors](inspiracio-apps-altres-sectors.md).
 
-## 1. La visió en dues escenes
-**El dilluns del pare (al Mac)**
-1. **Repassa** la setmana: què va fer, la pluja i les gelades, què va anar bé o malament.
-2. **Actualitza**: marca com a fet, afegeix notes i fotos (les fotos, sovint des de l'iPhone).
-3. **Mira què toca** i **el temps que farà** (p. ex. «dijous gelada: protegeix els bancals 2 i 5»).
-4. **Adapta el pla** si les condicions han canviat.
-5. Busca idees (al principi, suggeriments de l'app; més endavant, altres finques).
+## 1. Què hem après avui
+- **El pare:** l'editor 3D li encanta, però **el que importa és la gestió**. Proposa començar pels **llenyosos en grup** (oliveres, vinya, ametllers): fitxes, **diari al mòbil** amb operacions prefixades i cost, clima del pluviòmetre i estadístiques del cicle. «No necessites ni el dibuix.» L'hort, després.
+- **La Juli:** pantalla de PC per zones (esbós 2 → maqueta V5), amb una **lupa 3D** que fa zoom al que has triat, un comparador i una barra lateral a l'estil Hostinger. Com s'ha de planificar ho decideix el pare.
+- **Conclusió:** la fita 1 es redefineix al voltant de les **oliveres** (vegeu el punt 5).
 
-**El final de temporada**
-- Un recull ordenat de tot el que ha fet, per compartir-lo i per **plantejar la temporada següent** amb canvis.
-- Saber **què ha funcionat**: rotacions, configuració dels bancals, arbres (tapar la fruita, empelts, si aguanta), també per a arbres i plantes individuals.
+## 2. Una app, dues cares
+La mateixa app web, el mateix compte i les mateixes dades. **Pantalles diferents** segons l'aparell.
 
-## 2. Què entra a la fita 1 i què no
-| Entra (imprescindible) | Després de la fita |
+| | **Mòbil: al camp** | **PC: a casa** |
+|---|---|---|
+| Per a què | Apuntar en 30 segons el que has fet | Repassar, entendre i preparar |
+| Qui | Pare i parella (iPhone) | Pare (Mac) i Juli |
+| Pantalles | **Avui** (espai, últim registre, temps) · **Registrar** (operació prefixada, cost, nota, fotos, estat fenològic) · **Pluviòmetre** (litres en un toc) · **Diari** (llista per espai) | **Mi finca** (zones + lupa 3D) · **Fitxa de l'espai** · **Diari** (taula, filtres, editar) · **Estadístiques del cicle** · **Biblioteca** (adobs, tractaments, varietats) · **Editor de la finca** |
+| Principi | Botons grans, una mà, res per escriure si no cal | Molta informació, teclat (Cmd+K), comparar |
+
+**Com es fa:** una sola web (PWA) que es pot afegir a la pantalla d'inici de l'iPhone com si fos una app, sense App Store i a cost 0. Si algun dia calen avisos push o una càmera millor, la mateixa web es pot embolicar com a app nativa (Capacitor). Avís: a l'iPhone, una web instal·lada té límits (pot esborrar dades locals si no s'usa i els avisos només funcionen si està instal·lada), i per això les dades viuen al servidor.
+
+## 3. Model de dades (proposta, per a l'ADR 0003)
+```mermaid
+classDiagram
+  class Finca { nom; ubicació privada }
+  class Espai { nom; tipus cultiu; nº arbres; marc; data plantació; reg; varietat }
+  class Cicle { campanya ex. 2026-27; inici; fi }
+  class Operacio { data; tipus prefixat; cost ±€; notes; nota sobre l'anterior; fotos; estat fenològic; quantitat }
+  class Producte { tipus adob/tractament; nom; utilitat; dosi; aplicació; termini seguretat }
+  class Varietat { nom; aptituds }
+  class Clima { data; pluja l; tmax; tmin; font manual/Open-Meteo }
+  Finca "1" --> "*" Espai
+  Espai "1" --> "*" Cicle
+  Cicle "1" --> "*" Operacio
+  Operacio "*" --> "0..1" Producte
+  Espai "*" --> "0..1" Varietat
+  Finca "1" --> "*" Clima
+```
+- **Espai** = una zona de l'editor (ja existeix). Funciona també **sense mapa**.
+- **Operació** = el registre (ADR 0001: línia de temps). Tipus d'operació de les oliveres, del full del pare: reg, poda principal, repàs de poda, tractament, adob, control d'herbes, revisió, recol·lecció, molí, venda, inici de cicle, fi de cicle, alta/baixa.
+- **Estat fenològic segons el cultiu** [Agrònom]: l'olivera és perenne i no perd la fulla. Olivera: repòs, brotació, floració, quallat, enverol, collita. Vinya i ametller: amb caiguda de fulla.
+- **Molí** [Agrònom]: kg d'oliva, % de rendiment i litres d'oli (respon «quin rendiment vaig tenir»).
+- **Tractament** [Agrònom]: a més del que demana ell, el **termini de seguretat** (dies abans de collir).
+- **Estadístiques** = sumes per cicle i acumulades: balanç econòmic, dates fenològiques, adobs, tractaments, reg i pluja.
+
+## 4. Arquitectura
+Web (TS + Vite, l'actual) → API petita en Node.js + MySQL al **Hostinger Business de la Juli** (0 € més) → fotos al disc del hosting, **sense GPS**. Es desa primer al mòbil i s'envia en tornar la cobertura (la finca té Starlink). Còpia diària + exportació CSV/JSON. **A VERIFICAR** amb una prova d'1 dia (ADR 0002). Si falla: PocketBase en un VPS (4,99 $/mes amb 24 mesos).
+
+## 5. Fita 1, redefinida
+**28/02/2027: el pare apunta cada setmana, des del mòbil, la feina de les oliveres (i el pluviòmetre), i al PC veu el balanç del cicle.** Amb dades reals, durant 4 setmanes seguides com a mínim.
+
+| Entra | Després (fita 2 i següents) |
 |---|---|
-| Plantacions: cultiu, varietat, bancal, dates, marc | Tafanejar altres finques (compartir) |
-| Registre únic: *pla* (pendent) i *fet*, amb notes i fotos | Resum de l'any bonic i compartible |
-| Línia de temps per bancal (el seu Excel, però amb dades) | Gràfics de comparació d'anys |
-| Tasques de la setmana generades del pla + tasques que es repeteixen («cada 4 dies des de l'últim reg») | Comparar proves automàticament («la ziga-zaga va donar +20 %») |
-| Temps: previsió i històric de la finca | Sankey de l'aigua, plaques solars |
-| Avís de rotació per família i «què es pot sembrar aquest mes» | Avisos al mòbil (push) |
-| Fitxa i registres d'arbres i plantes individuals | Models 3D nous i millores de l'editor |
-| Marca «prova» + valoració 1-5 o kg (recollir dades per comparar després) | |
-| **Servidor**: comptes (pare i parella), sincronització Mac ↔ iPhone, còpies comprovades | |
-| Importar l'Excel del pare (història del 2026) | |
+| Espai d'oliveres amb fitxa (funciona sense mapa) | **Hort** (rotació, planificador: el decideix el pare) |
+| Diari al mòbil: operació, cost, notes, nota sobre l'anterior, fotos, fenologia | Vinya, ametllers i fruiters (reaprofiten el mateix) |
+| Pluviòmetre i Open-Meteo | Arbres i plantes individuals |
+| Biblioteca: 3 adobs i 3 tractaments de mostra | Lupa 3D amb cavallons, comparador, comunitat |
+| Estadístiques del cicle i exportació CSV | Millores de l'editor (només s'arreglen errors que bloquegin) |
+| Servidor, comptes (pare i parella), còpia restaurada | Avisos push |
 
-## 3. La decisió tècnica gran: on es guarden les dades
-Avui tot viu en un navegador (ADR 0001). Dos usuaris i dos aparells **necessiten un servidor**. Preus consultats l'11/12/2026:
-
-| Opció | Cost | Pros | Contres |
-|---|---|---|---|
-| **A. PocketBase** (codi obert, MIT) en un servidor petit (p. ex. Hostinger VPS) | VM 1: 4,99 $/mes amb 24 mesos pagats per avançat (119,76 $), renovació 9,99 $/mes. Còpia setmanal automàtica inclosa. [font](https://www.hostinger.com/vps/docker/pocketbase) | Dades i fotos al mateix lloc; còpia = copiar una carpeta; no es pausa; sense dependència d'una empresa; servidor a Europa. | Cal mantenir el servidor (actualitzacions). Pagament per avançat. |
-| **B. Firebase** (Google), pla Spark | 0 € sense targeta; si passes la quota, s'atura fins al mes següent (no cobra). 20.000 escriptures i 50.000 lectures al dia. [font](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) | Gratis; sincronització i mode sense cobertura ja fets (menys codi). | Propietari (Google). **A VERIFICAR:** si les fotos (Cloud Storage) es poden fer servir sense el pla de pagament Blaze. Les còpies automàtiques demanen Blaze: les farem nosaltres. |
-| **C. Supabase** | Gratis: es **pausa després d'1 setmana sense ús** i sense còpies. Pro: 25 $/mes (còpies diàries). [font](https://supabase.com/pricing) | Base de dades SQL estàndard. | Una setmana de vacances del pare = app pausada. Pro és car per a un sol usuari. |
-
-| **D. El pla Business de Hostinger que la Juli ja paga** (afegit l'11/12, vespre): una petita API en Node.js + base de dades MySQL de Hostinger | **0 € més** (el pla ja està pagat fins al 17/11/2027) | Els plans web de Hostinger, Business inclòs, admeten apps Node.js, es despleguen des de GitHub a cada canvi i es connecten a MySQL de Hostinger. [font](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/) Mateix lloc per a l'app, les dades i les fotos. | **A VERIFICAR:** límits de Node.js del pla (processos, memòria), espai per a fotos i si les còpies són diàries. Allotjament compartit: pot reiniciar l'app; el nostre disseny (desar en local i reenviar) ho aguanta. |
-
-**Recomanació (actualitzada): D**, perquè ja està pagat i fa el mateix que A. Primer, una prova d'1 dia: desplegar una API mínima des del repo, desar i llegir un registre i una foto, i comprovar una còpia. Si falla, **A (PocketBase)**. Es decideix amb un ADR (0002) i una prova d'1-2 dies abans de programar. **El pagament l'aprova la Juli.**
-
-Temps: Open-Meteo, gratis per a ús no comercial (10.000 crides al dia, cal citar-lo, CC BY 4.0). [font](https://open-meteo.com/en/pricing) Si algun dia l'app es fa comercial, caldrà un pla de pagament.
-
-## 4. Calendari proposat
+## 6. Calendari
 | Setmanes | Què | Qui prova |
 |---|---|---|
-| **14-20/12** | ADR 0002 (servidor) i prova curta. **Maqueta clicable** del dilluns i de la línia de temps per bancal, per validar-la amb el pare **abans de programar**. Demanar-li l'Excel. Revisió de l'abast el 16/12. | Juli + pare (maqueta) |
-| **21/12-3/1** (Nadal, ritme baix) | Model de registres i plantacions (amb proves) i catàleg de cultius amb famílies. Servidor muntat amb comptes i còpia comprovada. | — |
-| **4-17/1** | Pantalla de l'hort: línia de temps per bancal i planificar la temporada 2027. Registrar al PC (fet, notes, fotos). Importar l'Excel. | Juli |
-| **18-24/1** | El dilluns: repàs, què toca (tasques generades i recurrents), temps, avís de rotació. | Juli |
-| **25-31/1** | Arbres i plantes individuals; fotos des de l'iPhone. **El pare comença amb dades reals.** | Pare |
-| **1-21/2** | Ús real cada setmana; arreglar el que digui el pare; exportació CSV; comprovar una restauració de còpia. | Pare + parella |
-| **22-28/2** | **Fita 1:** 3-4 setmanes seguides de registres reals. Pre-mortem de la fita 2. | Pare |
+| **14-20/12** | **Maqueta clicable del mòbil** (Avui, Registrar, Pluviòmetre) i de la fitxa i les estadístiques al PC. Trucada al pare amb els 5 dubtes. **Prova del servidor** a Hostinger (ADR 0002). ADR 0003 (model). | Pare (maqueta) |
+| **21/12-3/1** (Nadal) | Servidor, comptes i còpia. Model i proves. Biblioteca de mostra. | — |
+| **4-10/1** | Mòbil: Registrar, Pluviòmetre, fotos sense GPS. | Juli (Android) |
+| **11-17/1** | PC: fitxa de l'espai i diari (taula, editar). Instal·lar a l'iPhone. | Juli + parella (iPhone) |
+| **18-24/1** | **El pare comença amb les oliveres reals.** | Pare |
+| **25/1-7/2** | Estadístiques del cicle, exportació CSV, arreglar el que digui. | Pare |
+| **8-21/2** | Ús real. Restaurar una còpia de prova. Si sobra temps, vinya o ametllers. | Pare + parella |
+| **22-28/2** | **Fita 1.** Pre-mortem de la fita 2 (l'hort). | Pare |
 
-Marge: unes 11 setmanes, Nadal pel mig. Si es retarda, es retalla per aquest ordre: proves/valoració → plantes individuals → importar l'Excel (es pot fer a mà). **No** es retalla: registrar, línia de temps, servidor i còpies.
+## 7. Pre-mortem: «és 28/02 i el pare no apunta res». Per què?
+1. **Apuntar és més lent que el WhatsApp.** → Maqueta validada per ell; objectiu de menys de 30 s i res per escriure si no cal.
+2. **L'iPhone dona problemes** (instal·lació, fotos, sessió). → Provar-ho a l'iPhone real el 11-17/1, no al final.
+3. **Es perden dades.** → Servidor + còpia diària + restauració provada abans de les dades reals.
+4. **Seguim polint el 3D.** → Editor congelat; la lupa, després de la fita.
+5. **No veu el valor** (apunta però no en treu res). → Estadístiques del cicle a final de gener, no al final.
+6. **El servidor compartit no aguanta.** → Prova la primera setmana; pla B PocketBase.
 
-## 5. Pre-mortem: «és 28/02 i el pare no registra cada setmana». Per què?
-1. **Hem seguit polint l'editor 3D.** → Editor congelat fins a la fita, excepte errors que bloquegin el pare.
-2. **Registrar és més lent que l'Excel.** → Maqueta validada pel pare abans de programar; objectiu: una feina en menys de 30 segons.
-3. **Es perden dades** (servidor o sincronització). → Còpies automàtiques + exportació; una restauració provada abans que el pare hi posi dades reals.
-4. **L'iPhone dona problemes** (fotos, web app). → Provar-ho a l'iPhone real a la setmana del 25/01, no al final.
-5. **Massa funcions** abans de l'essencial. → Aquesta taula d'«entra / després» és el límit.
-6. **El pare no s'hi reconeix** (no és com treballa). → Ell prova cada pas; les seves proves manen.
-
-## 6. Què cal de la Juli
-1. Aprovar (o corregir) aquest camí.
-2. Triar el servidor (A, B o C), amb el cost a la vista.
-3. Aconseguir l'Excel del pare (o una foto de com és) i la seva llista de feines habituals.
+## 8. Decisions de la Juli
+1. Fita 1 = oliveres (targeta pendent al fil).
+2. Prova del servidor al seu Hostinger (cost 0).
+3. Trucada amb el pare: els 5 dubtes del document + mòbil o PC per apuntar.

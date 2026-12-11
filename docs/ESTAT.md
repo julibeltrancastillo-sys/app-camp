@@ -51,7 +51,7 @@ _Actualitzat: 11/12/2026 (vespre) · fita 1: 28/02/2027 (el pare crea la seva fi
 5. No provat en mòbil.
 
 ## Propera tasca
-**Replantejament (11/12):** proposta de camí fins a la fita 1 a [recerca/cami-fita-1.md](recerca/cami-fita-1.md), pendent d'aprovació de la Juli. Primer pas: triar el servidor (ADR 0002) i fer una maqueta clicable del registre setmanal per validar-la amb el pare. L'editor 3D queda congelat fins a la fita (només errors que bloquegin). Inspiració: [hort i finca](recerca/inspiracio-apps-hort-finca.md) i [altres sectors](recerca/inspiracio-apps-altres-sectors.md).
+**Replantejament (11/12, nit):** el pare prioritza la gestió de les oliveres (diari al mòbil, fitxes, clima i estadístiques del cicle). Proposta de **fita 1 redefinida** i calendari a [recerca/cami-fita-1.md](recerca/cami-fita-1.md) (v2, pendent d'aprovació). Primer pas: maqueta clicable del mòbil (Avui, Registrar, Pluviòmetre) per validar-la amb el pare, i prova del servidor al Hostinger de la Juli (ADR 0002). L'editor 3D queda congelat fins a la fita (només errors que bloquegin, per exemple els menús que queden al mig de la pantalla).
 
 ## Riscos
 - **Fita 1 en perill si no comença el registre:** queden ~11 setmanes i encara no hi ha registre, calendari ni servidor. Pre-mortem a `recerca/cami-fita-1.md`.
