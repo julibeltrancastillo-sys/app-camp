@@ -9,7 +9,7 @@ export default function (E) {
   return [
     [199, () => {
   // ---- límit de la finca (editable; per defecte, el del Catastro)
-  E.fincaRing = load(KEY_L, null);
+  E.fincaRing = load(KEY_L, null); E.limitEdited = !!E.fincaRing;
   E.simplify = (ring, tol=0.3, minD=1.0) => {
     let r = ring.filter((q, i) => i === 0 || Math.hypot(q[0]-ring[i-1][0], q[1]-ring[i-1][1]) >= minD);
     if (r.length > 3 && Math.hypot(r[0][0]-r[r.length-1][0], r[0][1]-r[r.length-1][1]) < minD) r.pop();
@@ -43,12 +43,14 @@ export default function (E) {
       hint:'Arrastra los puntos · + añade un punto · Arrastra el terreno para moverte',
       ring:() => E.fincaRing, minPts:3, snap:() => JSON.stringify(E.fincaRing), restore,
       changed:() => { E.updLimit(); E.buildBoundary(); }, handles:() => E.ringHandles(() => E.fincaRing, true),
-      cancel:() => { restore(backup); E.buildBoundary(); E.endSession(); } });
-    E.updLimit();
+      cancel:() => { restore(backup); E.buildBoundary(); E.endSession(); E.schedPaint(); } });
+    E.updLimit(); E.schedPaint();
   };
   $('lReset').onclick = () => { E.fincaRing.length = 0; E.catRing.forEach(q => E.fincaRing.push([...q])); E.selIdx = null; E.rebuildHandles(); E.sess.changed(); E.commit(); };
-  $('lCancel').onclick = () => E.sess.cancel();
-  $('lSave').onclick = () => { store(KEY_L, E.fincaRing); E.buildFine(); E.reAll(); E.endSession(); };
+  $('lCancel').onclick = () => { E.sess.cancel(); E.afterLimit(); };
+  $('lSave').onclick = () => { store(KEY_L, E.fincaRing); E.limitEdited = true; if (E.gameTrees) E.setLook(+E.U.uMode.value); E.buildFine(); E.reAll(); E.endSession(); E.schedPaint(); E.afterLimit(); };
+  // si se llegó aquí desde «Quiero ajustar el límite» (primera entrada), después viene la bienvenida
+  E.afterLimit = () => { if (E.api && E.api.pendingWelcome) { E.api.pendingWelcome = false; setTimeout(() => E.welcome && E.welcome(), 500); } };
     }],
   ];
 

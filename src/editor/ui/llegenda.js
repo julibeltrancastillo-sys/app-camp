@@ -72,5 +72,5 @@ export default function (E) {
     if (typeof E.renderGuide === 'function') E.renderGuide();
   }
 
-  function placeLegend() { const off = E.G.off; document.body.classList.toggle('legleft', off); (off ? $('legL') : $('capPop')).appendChild($('legend')); if (!$('capNote')) $('capPop').insertAdjacentHTML('afterbegin', '<p class="note" id="capNote">La lista está a la izquierda.</p>'); $('capNote').style.display = off ? '' : 'none'; }
+  function placeLegend() { document.body.classList.remove('legleft'); $('capPop').appendChild($('legend')); const n = $('capNote'); if (n) n.remove(); }
 }

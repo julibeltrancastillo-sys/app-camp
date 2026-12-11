@@ -17,7 +17,10 @@ export default function (E) {
   E.maskPaths = () => E.paths;
   E.savePaths = () => store(E.KEY_P, E.paths);
   E.pathMat = new THREE.MeshStandardMaterial({color:0xd9c7a0, roughness:1, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2});
-  E.stepMat = new THREE.MeshStandardMaterial({color:0xc2b292, roughness:.9});
+  // escalones de piedra: huella clara, contrahuella y laterales más oscuros
+  { const tread = new THREE.MeshStandardMaterial({color:0xdcd2ba, roughness:.95}), riser = new THREE.MeshStandardMaterial({color:0xa09478, roughness:1}), side = new THREE.MeshStandardMaterial({color:0x8b806a, roughness:1});
+    E.pathRibbonMat = new THREE.MeshStandardMaterial({color:0xd8c59c, roughness:1, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3});
+  E.stepMat = [riser, riser, tread, side, side, side]; }
   E.unitBox = new THREE.BoxGeometry(1, 1, 1);
   E.pObjs = new Map(); E.pLayer = new THREE.Group();
   E.scene.add(E.pLayer);
@@ -100,6 +103,8 @@ export default function (E) {
   function buildPath(q, preview=false) {
     if (E.pObjs.has(q.id)) { const o = E.pObjs.get(q.id); (o.parent || E.scene).remove(o); E.disposeObj(o); E.pObjs.delete(q.id); }
     if (E.FG && !preview && q.kind !== 'escales') { const grp = new THREE.Group(), Sm = E.pathSamples(q.pts, 1); E.pLayer.add(grp); E.pObjs.set(q.id, grp);
+      // además de pintarse en el terreno, el camino lleva una cinta de tierra encima: así se ve siempre, también en cuestas
+      { const cp = E.corridor(q), rb = E.ribbon(Sm.map(a => [a.x, a.z]), cp.w, E.pathRibbonMat); rb.userData.path = q.id; grp.add(rb); }
       const mid = Sm[Math.floor(Sm.length/2)]; E.setLabel('p' + q.id, q.name, () => [mid.x, E.heightAt(mid.x, mid.z) + .6, mid.z]); E.schedFine(); return grp; }
     const {Sm, stairs} = E.pathPlan(q), w = E.corridor(q).w, grp = new THREE.Group();
     const vp = [], vi = [];

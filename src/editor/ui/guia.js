@@ -25,6 +25,10 @@ export default function (E) {
       why:'La acequia, el depósito, la balsa. El riego vendrá después, dentro de cada cultivo.', how:['Zonas › Agua', 'Elige qué es', 'Dibuja la línea o toca dónde está']},
     {n:9, sec:'Zonas', t:'Retocar el terreno', m:'t', st:4, opt:true, done:() => E.G.ok.includes(9), ok:'Ya está bien así',
       why:'Opcional: si el suelo de algún bancal o zona no queda bien, aquí lo perfilas con el pincel (aplanar, suavizar, subir o bajar).', how:['Terreno › Modelar', 'Elige pincel y pinta sobre el bancal', 'Hecho']}];
+  // dos modos, una sola app: el rápido solo guía por límite, bancales y zonas de cultivo; el flexible, por todo
+  E.STEPS_ALL = E.STEPS; E.MODES = {rapido:[1, 2, 5], flexible:null};
+  E.setMode = m => { E.G.mode = m === 'rapido' ? 'rapido' : 'flexible'; E.STEPS = E.MODES[E.G.mode] ? E.STEPS_ALL.filter(s => E.MODES[E.G.mode].includes(s.n)) : E.STEPS_ALL; E.openStep = null; E.saveG(); };
+  E.setMode(E.G.mode);
   E.REQ = () => E.STEPS.filter(s => !s.opt);
   E.resolved = s => s.done() || E.G.skip.includes(s.n);   // un paso saltado también deja acabar la guía
   E.curStep = () => E.STEPS.find(s => !s.done() && !E.G.skip.includes(s.n)) || null;
@@ -51,14 +55,15 @@ export default function (E) {
   ];
 
   function renderGuide() {
-    const el = $('guide'); document.body.classList.toggle('guideoff', E.G.off);
-    if (E.G.off) { const nm = load('finca3d.v13.nombre', ''); el.innerHTML = nm ? `<div class="fName">${E.esc(nm)}</div>` : ''; return; }
+    const el = $('guide'); document.body.classList.toggle('guideoff', E.G.off); document.body.classList.toggle('finnamed', !!E.G.fin);
+    if (E.G.off) { const nm = load('finca3d.v13.nombre', ''); el.innerHTML = `<div class="fRow"><button class="fName${nm ? '' : ' empty'}" id="fNameB" title="Cambiar el nombre de la finca">${nm ? E.esc(nm) : 'Ponle nombre a tu finca'}<i aria-hidden="true">✎</i></button>${nm ? '<button class="btn pri fGest" id="fGest" title="Vista previa de la gestión de la finca">Gestión</button>' : ''}</div>`;
+      $('fNameB').onclick = () => E.openNameDlg(true); if ($('fGest')) $('fGest').onclick = () => E.openGest(); return; }
     const cur = E.curStep(), nd = E.REQ().filter(E.resolved).length; if (E.openStep == null && cur) E.openStep = cur.n;
     const isMin = E.G.min ?? true; el.classList.toggle('min', isMin);
     let h = `<button class="ghd" id="gHd" aria-expanded="${!isMin}"><b>Construye tu primera finca</b><span>${nd} de ${E.REQ().length}</span><i class="gmin">${isMin ? '▾' : '▴'}</i></button><button class="gX" id="gX" aria-label="Cerrar la guía" title="Cerrar la guía">×</button><div class="gbar"><i style="width:${nd/E.REQ().length*100}%"></i></div>${isMin ? '' : '<p class="gtip">Usa la foto satélite como guía: lo que queda es el dibujo. Aproximado es suficiente.</p>'}`
       + (isMin && cur ? `<div class="gnow"><span>Ahora: <b>${E.STEPS.indexOf(cur) + 1}. ${cur.t}</b><small>${cur.why}</small></span><button class="btn pri sm gg" data-n="${cur.n}">Enséñame</button><button class="btn ghost sm gnx" data-n="${cur.n}" title="Pasar al siguiente paso">Siguiente ›</button></div>` : '') + `<div class="gl">`;
     let sec = '';
-    E.STEPS.forEach((s, ix) => { if (s.sec !== sec) { sec = s.sec; h += `<div class="gsec">${s.n === 1 ? '1 · Terreno' : '2 · Zonas'}</div>`; }
+    E.STEPS.forEach((s, ix) => { if (s.sec !== sec) { sec = s.sec; h += `<div class="gsec${s.n === 1 ? '' : ' z'}">${s.n === 1 ? '1 · Terreno' : '2 · Zonas'}</div>`; }
       const d = s.done(), sk = !d && E.G.skip.includes(s.n), now = cur && cur.n === s.n, op = E.openStep === s.n;
       h += `<div class="gm${d ? ' done' : ''}${now ? ' now' : ''}${op ? ' open' : ''}"><button class="gh" data-n="${s.n}" aria-expanded="${op}"><span class="st"></span><b>${ix + 1}. ${s.t}</b><small>${d ? 'Hecho' : sk ? 'Pendiente' : now ? 'Ahora' : s.opt ? 'Opcional' : ''}</small></button>
         <div class="gb"><p class="why">${s.why}</p><p class="how">${s.how.join(' <span>›</span> ')}</p>${s.more ? `<details class="more2"><summary>Más info</summary><p class="ex">${s.more}</p></details>` : ''}

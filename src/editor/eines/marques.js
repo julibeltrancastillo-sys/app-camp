@@ -26,6 +26,8 @@ export default function (E) {
   E.CAT = {arbol:{col:'#3f6b2a', nom:'Árbol'}, lugar:{col:'#5d7488', nom:'Lugar'}, agua:{col:'#3d86c6', nom:'Agua'}};
   E.LUGARES = ['Casa', 'Caseta de herramientas', 'Almacén', 'Garaje', 'Corral', 'Aparcamiento', 'Bomba de agua', 'Compost', 'Grifo', 'Pozo', 'Cuadro eléctrico', 'Leñera', 'Barbacoa', 'Mesa', 'Banco', 'Portón de entrada', 'Placas solares', 'Contenedor', 'Colmenas (próximamente)', 'Gallinero (próximamente)'];
   E.ARBOLES = ['Olivo', 'Almendro', 'Higuera', 'Nogal', 'Cerezo', 'Melocotonero', 'Albaricoquero', 'Ciruelo', 'Manzano', 'Peral', 'Membrillero', 'Granado', 'Caqui', 'Algarrobo', 'Avellano', 'Limonero', 'Naranjo', 'Kiwi', 'Vid (parra)', 'Pino', 'Encina', 'Chopo'];
+  E.PLANTAS = ['Tomatera', 'Pimiento', 'Berenjena', 'Calabacín', 'Calabaza', 'Pepino', 'Lechuga', 'Col', 'Brócoli', 'Coliflor', 'Judía', 'Guisante', 'Habas', 'Cebolla', 'Puerro', 'Ajo', 'Zanahoria', 'Patata', 'Fresa', 'Maíz', 'Girasol', 'Albahaca', 'Romero', 'Lavanda', 'Alcachofa'];
+  E.kPlant = false; E.kList = () => E.kCat === 'arbol' ? (E.kPlant ? E.PLANTAS : E.ARBOLES) : E.LUGARES;
   E.mkMat = c => new THREE.MeshStandardMaterial({color:c, roughness:.85});
   E.trunkM = E.mkMat(0x6d5236); E.leafM = E.mkMat(0x4d7a33); E.pinM = E.mkMat(0xfffaf0); E.waterM = new THREE.MeshStandardMaterial({color:0x3d86c6, roughness:.3, metalness:.1});
   E.marks.forEach(m => { if (m.shape !== 'rect') E.buildMark(m); });   // los edificios se dibujan más tarde (paso 1956), cuando ya existen sus estilos
@@ -69,6 +71,12 @@ export default function (E) {
       const P = E.drape(m.pts, .5, false).map(([a, b]) => new THREE.Vector3(a, E.heightAt(a, b) + .15, b));
       if (P.length > 1) { const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), Math.max(8, P.length*2), .28, 6), E.waterM); g.add(tube); }
       E.setLabel(E.CATL[m.cat] + m.id, m.name, () => { const c = m.pts[Math.floor(m.pts.length/2)]; return [c[0], E.heightAt(c[0], c[1]) + 1.6, c[1]]; }, 'z');
+    } else if (m.cat === 'arbol' && m.planta) {   // planta individual (herbáceos): mata baja con hojas
+      [[0, 0, .5], [.28, .1, .38], [-.25, -.12, .4], [.05, -.3, .34]].forEach(([dx, dz, r]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), E.mkMat(0x6fae3e)); l.position.set(x + dx, y + r*.8, z + dz); l.scale.set(1, .8, 1); l.castShadow = true; g.add(l); });
+      E.setLabel(E.CATL[m.cat] + m.id, m.name, () => [m.pts[0][0], E.heightAt(m.pts[0][0], m.pts[0][1]) + 1.8, m.pts[0][1]], 'z');
+      const circ = [...Array(32)].map((_, i) => [x + .9*Math.cos(i/32*6.2832), z + .9*Math.sin(i/32*6.2832)]); circ.push(circ[0]);
+      const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(circ.map(([a, b]) => new THREE.Vector3(a, E.heightAt(a, b) + .2, b))), new THREE.LineDashedMaterial({color:0x7cd23a, dashSize:.35, gapSize:.25}));
+      cl.computeLineDistances(); g.add(cl);
     } else if (m.cat === 'arbol') {
       const t = new THREE.Mesh(new THREE.CylinderGeometry(.25, .35, 2.2, 6), E.trunkM); t.position.set(x, y + 1.1, z); t.castShadow = true; g.add(t);
       const c = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 0), E.leafM); c.position.set(x, y + 3.2, z); c.scale.set(1, .85, 1); c.castShadow = true; g.add(c);
@@ -88,7 +96,7 @@ export default function (E) {
   }
 
   function suggestK() {
-    const v = $('kQ').value.trim(), n = E.norm(v), list = E.kCat === 'arbol' ? E.ARBOLES : E.LUGARES;
+    const v = $('kQ').value.trim(), n = E.norm(v), list = E.kList();
     const opts = n ? list.filter(o => E.norm(o).includes(n)).slice(0, 6) : [];
     if (v && !list.some(o => E.norm(o) === n)) opts.push('＋ ' + v);
     $('kSug').innerHTML = opts.map((o, i) => `<li role="option" data-v="${E.esc(o.replace(/^＋ /, ''))}"${i ? '' : ' aria-selected="true"'}>${E.esc(o)}</li>`).join('');
@@ -101,12 +109,12 @@ export default function (E) {
 
   function openMark(cat, type, line) {
     E.kCat = cat; E.kType = type || ''; E.kLine = line ? [] : null;
-    $('kTitle').textContent = cat === 'arbol' ? 'Árbol importante' : cat === 'agua' ? (line ? 'Acequia' : type || 'Punto de agua') : 'Nuevo lugar';
-    $('kSub').textContent = cat === 'arbol' ? 'Algunos árboles merecen su propia ficha: la higuera vieja, el nogal de la entrada. Si son muchos en filas, mejor una zona de cultivo de leñosos.' : cat === 'agua' ? 'Se guardará como agua de la finca.' : 'Lo que te ayuda a orientarte o necesita mantenimiento: la casa, la caseta, la bomba de agua…';
-    $('kQ').value = E.kType; $('kQ').placeholder = cat === 'arbol' ? 'Especie (olivo, higuera…)' : '¿Qué quieres marcar?';
+    $('kTitle').textContent = cat === 'arbol' ? (E.kPlant ? 'Planta individual' : 'Árbol importante') : cat === 'agua' ? (line ? 'Acequia' : type || 'Punto de agua') : 'Nuevo lugar';
+    $('kSub').textContent = cat === 'arbol' && E.kPlant ? 'Una planta que quieres seguir por separado: la tomatera del invernadero, el romero de la entrada. Para muchas plantas juntas, mejor una zona de cultivo.' : cat === 'arbol' ? 'Algunos árboles merecen su propia ficha: la higuera vieja, el nogal de la entrada. Si son muchos en filas, mejor una zona de cultivo de leñosos.' : cat === 'agua' ? 'Se guardará como agua de la finca.' : 'Lo que te ayuda a orientarte o necesita mantenimiento: la casa, la caseta, la bomba de agua…';
+    $('kQ').value = E.kType; $('kQ').placeholder = cat === 'arbol' ? (E.kPlant ? 'Planta (tomatera, romero…)' : 'Especie (olivo, higuera…)') : 'Escribe o elige: casa, compost, pozo…';
     $('kQ').parentElement.style.display = cat === 'agua' && type ? 'none' : '';
     $('kNote').textContent = E.kType ? (line ? 'Clic en el mapa para ir poniendo puntos · Doble clic para terminar y empezar otra.' : 'Toca en el mapa dónde está. Puedes poner varios seguidos.') : 'Escribe o elige de la lista y después toca en el mapa.';
-    $('kWr').hidden = type !== 'Río';
+    $('kWr').hidden = type !== 'Río'; $('kDone').hidden = !line;
     E.startSession(line ? 'mline' : 'mark', 'kpanel', null, {light:true, snap:() => JSON.stringify(E.kLine), restore:x => { E.kLine = JSON.parse(x); E.previewLine(E.kLine); }, hint:line ? 'Clic para poner puntos · Doble clic para terminar' : 'Toca en el mapa dónde está',
       cancel:() => { if (E.kLine && E.kLine.length) { E.kLine = []; E.previewLine(null); E.showHint('Línea descartada.', 2000); return; } E.previewLine(null); E.endSession(); },
       save:() => { if (E.kLine && E.kLine.length > 1) E.addMark(E.kLine, E.kType === 'Río' ? {w:+$('kW').value} : null); E.previewLine(null); E.endSession(); }});
@@ -114,8 +122,8 @@ export default function (E) {
   }
 
   function addMark(pts, extra) {
-    const base = E.kType || E.CAT[E.kCat].nom; let k = 1; while (E.marks.some(m => m.name === base + (k > 1 ? ' ' + k : ''))) k++;
-    const m = {id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cat:E.kCat, type:base, name:base + (k > 1 ? ' ' + k : ''), pts:pts.map(q => [...q]), ...(extra || {})};
+    const base = E.kType || (E.kPlant && E.kCat === 'arbol' ? 'Planta' : E.CAT[E.kCat].nom); let k = 1; while (E.marks.some(m => m.name === base + (k > 1 ? ' ' + k : ''))) k++;
+    const m = {id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cat:E.kCat, type:base, name:base + (k > 1 ? ' ' + k : ''), pts:pts.map(q => [...q]), ...(E.kPlant && E.kCat === 'arbol' ? {planta:true} : {}), ...(extra || {})};
     E.marks.push(m); E.buildMark(m); E.saveMarks(); E.renderLegend(); if (E.sess && E.sess.light && E.sess.handles && typeof E.moveHandles === 'function') { E.clearHandles(); E.sess.handles(); } return m;
   }
 
@@ -134,7 +142,7 @@ export default function (E) {
     if (m.type === 'Río') { $('mkW').value = m.w || 3.2; $('mkWv').textContent = m.w || 3.2; $('mkW').oninput = () => { m.w = +$('mkW').value; $('mkWv').textContent = m.w; E.buildMark(m); }; }
     $('mkSub').textContent = isR ? 'Arrastra ✥ para moverlo y la esquina para cambiar su tamaño.' : isL ? 'Arrastra los puntos para cambiar el recorrido, o ✥ para moverlo entero.' : 'Arrastra ✥ para moverlo.';
     const cen = () => isR ? centroid(m.pts) : isL ? m.pts[Math.floor(m.pts.length/2)] : m.pts[0];
-    const s = {hint:isR ? 'Arrastra ✥ para mover · Esquina para el tamaño' : 'Arrastra ✥ para mover', ring:() => m.pts, minPts:1,
+    const s = {mk:m, hint:isR ? 'Arrastra ✥ para mover · Esquina para el tamaño' : 'Arrastra ✥ para mover', ring:() => m.pts, minPts:1,
       snap:() => JSON.stringify(m.pts), restore:x => { m.pts = JSON.parse(x); }, changed:() => E.buildMark(m),
       handles:() => { E.addHandle('mv', cen, (x, z) => { const c = cen(), dx = x - c[0], dz = z - c[1]; m.pts = m.pts.map(q => [q[0] + dx, q[1] + dz]); });
         if (isL) m.pts.forEach((_, i) => { if (i !== Math.floor(m.pts.length/2)) E.addHandle('v', () => m.pts[i], (x, z) => { m.pts[i] = [x, z]; }); });

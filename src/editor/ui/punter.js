@@ -82,7 +82,7 @@ export default function (E) {
   // ---- clics en el mapa para los modos nuevos (antes que el resto)
   E.canvas.addEventListener('pointerup', e => {
     if (e._v11 || E.hDrag || !E.down || Math.hypot(e.clientX - E.down.x, e.clientY - E.down.y) > 5 || e.button !== 0 || E.anim) return;
-    if (E.mode === 'mark') { if (!E.kType && $('kQ').value.trim()) { const v = $('kQ').value.trim(), n0 = E.norm(v), lst = E.kCat === 'arbol' ? E.ARBOLES : E.LUGARES, hit = lst.find(o => E.norm(o).startsWith(n0)); E.pickK(hit || v); }
+    if (E.mode === 'mark') { if (!E.kType && $('kQ').value.trim()) { const v = $('kQ').value.trim(), n0 = E.norm(v), lst = E.kList(), hit = lst.find(o => E.norm(o).startsWith(n0)); E.pickK(hit || v); }
       if (!E.kType) { E.showHint(E.kCat === 'arbol' ? 'Primero escribe la especie (olivo, higuera…).' : 'Primero escribe qué es.', 3000); $('kQ').focus(); return; } const g = E.groundHit(e); if (!g) return;
       if (!inPoly(g.x, g.z, E.fincaRing)) { E.showHint('Eso queda fuera de tu terreno. Amplía el límite si también lo usáis.', 4000); return; }
       if (E.isBuild(E.kType)) { const m = E.addMark(E.rectAt([g.x, g.z], E.BSIZE[E.kType] || [4, 3]), {shape:'rect'}); E.showHint(`«${m.name}» puesto. Después lo puedes tocar para moverlo o cambiar su tamaño.`, 5000); e._v11 = true; return; }
@@ -96,7 +96,9 @@ export default function (E) {
       if (h && e.pointerType === 'touch' && E.armed !== h[1]) { E.delHover(h, e); E.armed = h[1]; return; } E.armed = null;
       if (h) E.delItem(h[0], h[1]); else E.showHint('Aquí no hay nada que borrar. El límite y los bancales no se borran: para quitar un bancal, borra su línea.', 5000); }
   }, true);
-  E.canvas.addEventListener('dblclick', () => { if (E.mode === 'mline' && E.sess && E.kLine && E.kLine.length > 1) { const m = E.addMark(E.kLine, E.kType === 'Río' ? {w:+$('kW').value} : null); E.kLine = []; E.previewLine(null); E.showHint(`«${m.name}» hecho. Puedes dibujar otro.`, 4000); } });
+  E.finishLine = () => { if (E.mode === 'mline' && E.sess && E.kLine && E.kLine.length > 1) { const m = E.addMark(E.kLine, E.kType === 'Río' ? {w:+$('kW').value} : null); E.kLine = []; E.previewLine(null); E.showHint(`«${m.name}» hecha. Puedes dibujar otra.`, 4000); } else E.showHint('Pon al menos dos puntos.', 3000); };
+  E.canvas.addEventListener('dblclick', () => { if (E.mode === 'mline' && E.sess && E.kLine && E.kLine.length > 1) E.finishLine(); });
+  $('kDone').onclick = () => E.finishLine();
     }],
   ];
 }

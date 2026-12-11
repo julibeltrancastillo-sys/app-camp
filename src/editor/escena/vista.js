@@ -14,7 +14,8 @@ export default function (E) {
   // ---- pell «Juego» (esbós): mateixes dades, un altre aspecte
   E.gameTrees = null;
   E.segD2 = (x, z, P) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) d = Math.min(d, E.segD(x, z, P[i], P[i+1])[0]); return d; };
-  E.treeBlocked = (x, z) => E.zones.some(o => (o.kind === 'agua' || o.tipo === 'herbaceos' || o.tipo === 'ganaderia') && inPoly(x, z, o.ring))
+  // dentro del límite de la finca no hay árboles de adorno (solo los que pone el usuario)
+  E.treeBlocked = (x, z) => inPoly(x, z, E.fincaRing) || E.zones.some(o => (o.kind === 'agua' || o.tipo === 'herbaceos' || o.tipo === 'ganaderia') && inPoly(x, z, o.ring))
     || E.beds.some(b => Math.abs(x - b.x) < b.L/2 + 1.5 && Math.abs(z - b.z) < b.L/2 + 1.5)
     || E.paths.some(q => E.segD2(x, z, q.pts) < (q.w || 1.2)/2 + 1.2) || E.walls.some(w => E.segD2(x, z, w.pts) < 1.2)
     || E.marks.some(m => m.shape === 'rect' ? inPoly(x, z, m.pts) || E.segD2(x, z, [...m.pts, m.pts[0]]) < 1.5 : m.pts.length > 1 ? E.segD2(x, z, m.pts) < 1.5 : Math.hypot(x - m.pts[0][0], z - m.pts[0][1]) < 2.5);
@@ -35,12 +36,16 @@ export default function (E) {
     [1812, () => {
   // ---- vista Satélite / Juego, siempre a mano
   E.KEY_LOOK = 'finca3d.v12.look';
-  document.body.insertAdjacentHTML('beforeend', `<div id="lookT" class="card" role="group" aria-label="Aspecto"><button class="btn sm" data-lk="0">Satélite</button><button class="btn sm" data-lk="2">Juego</button></div>
+  document.body.insertAdjacentHTML('beforeend', `<div id="lookT" class="card" role="group" aria-label="Aspecto"><button class="btn sm" data-lk="0">Satélite</button><button class="btn sm" data-lk="2">Mi finca</button></div>
     <div id="coachB" class="card"></div><div id="xLayer"></div><div id="delTip" class="card"></div>
     <div id="welcome" hidden><div class="wl card"><div id="wLoad"><div class="spin"></div><b>Dibujando tu finca…</b></div>
       <div id="wCard" hidden><h2>Así se verá tu finca</h2><p>Es un dibujo hecho con el relieve real de tu terreno. Para dibujar, la guía usa la <b>foto satélite</b> como ayuda; lo que se queda es el dibujo. No hace falta que sea exacto.</p>
-      <p class="note">Puedes cambiar cuando quieras con el botón <b>Satélite / Juego</b> de arriba.</p>
-      <div class="row"><button class="btn ghost" id="wLater">Explorar primero</button><button class="btn pri" id="wGo">Empezar la guía</button></div></div></div></div>`);
+      <p class="note">Puedes cambiar cuando quieras con el botón <b>Satélite / Mi finca</b> de arriba.</p>
+      <h3 class="wq">¿Cómo quieres montar tu finca?</h3>
+      <div class="wmodes"><button class="wm" id="wGo" data-mode="rapido"><b>Modo rápido</b><span>Solo el límite y los huertos. Para empezar enseguida.</span><i aria-hidden="true">Límite · Bancales · Zonas de cultivo</i></button>
+      <button class="wm" id="wGoFlex" data-mode="flexible"><b>Modo flexible</b><span>Con caminos, lugares, agua y todos los detalles.</span><i aria-hidden="true">Todo el terreno y la finca</i></button></div>
+      <p class="note">Es solo la guía: puedes cambiar de modo cuando quieras desde «Ayuda».</p>
+      <div class="row"><button class="btn ghost" id="wLater">Explorar primero</button></div></div></div></div>`);
   E.lookBtns = () => document.querySelectorAll('#lookT [data-lk]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lk === E.U.uMode.value || (b.dataset.lk === '0' && E.U.uMode.value === 1))));
   E.look = m => { E.setLook(m); store(E.KEY_LOOK, m); E.lookBtns(); };
   document.querySelectorAll('#lookT [data-lk]').forEach(b => b.onclick = () => E.look(+b.dataset.lk));

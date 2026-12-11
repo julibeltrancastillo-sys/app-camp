@@ -48,11 +48,22 @@ export default function (E) {
   E.TAL = 1.5;
   // talús: 1 de pujada per 1,5 d'avançada (uns 34°)
   E.segD = (x, z, a, b) => { const dx = b[0]-a[0], dz = b[1]-a[1], l2 = dx*dx + dz*dz || 1e-9, k = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz)/l2)), px = a[0] + dx*k, pz = a[1] + dz*k; return [Math.hypot(x - px, z - pz), px, pz]; };
-  E.talSegs = t => { if (t.mode === 'natural') return []; if (t.talAll) return t.ring.map((v, i) => [v, t.ring[(i+1) % t.ring.length]]); return t.tal || []; };
+  // vores automàtiques (per defecte): talús on el desnivell és petit, mur de pedra on és gran. L'usuari ho pot canviar (murAuto = false).
+  E.TAL_MAX = 1.5; E.talVer = 0;
+  E.manualTal = o => { if (!o || o.murAuto === false) return; o.tal = E.talSegs(o).map(([a, b]) => [a.slice(), b.slice()]); o.talAll = false; o.murAuto = false; };
+  E.autoTal = t => { if (t._at && t._atV === E.talVer) return t._at;
+    const R = t.ring, sgn = Math.sign(R.reduce((a, [x, z], i) => { const [x2, z2] = R[(i+1) % R.length]; return a + x*z2 - x2*z; }, 0)) || 1, out = [];
+    for (let i = 0; i < R.length; i++) { const [x0, z0] = R[i], [x1, z1] = R[(i+1) % R.length], len = Math.hypot(x1-x0, z1-z0); if (len < 1e-3) continue;
+      const nx = sgn*(z1-z0)/len, nz = -sgn*(x1-x0)/len, n = Math.max(1, Math.round(len/2)); let worst = 0;   // una vora entera es decideix pel pitjor tros (així no surten talussos aïllats)
+      for (let s = 0; s < n; s++) { const f = (s + .5)/n, mx = x0 + (x1-x0)*f, mz = z0 + (z1-z0)*f, ox = mx + nx*.8, oz = mz + nz*.8, nb = E.terraceAt(ox, oz, t.id);
+        worst = Math.max(worst, Math.abs(E.tH(t, mx, mz) - (nb ? E.tH(nb, ox, oz) : heightN(ox, oz)))); }
+      if (worst <= E.TAL_MAX) out.push([[x0, z0], [x1, z1]]); }
+    t._at = out; t._atV = E.talVer; return out; };
+  E.talSegs = t => { if (t.mode === 'natural') return []; if (t.murAuto !== false) return E.autoTal(t); if (t.talAll) return t.ring.map((v, i) => [v, t.ring[(i+1) % t.ring.length]]); return t.tal || []; };
   E.isTal = (x, z) => E.faces.some(t => E.talSegs(t).some(([a, b]) => E.segD(x, z, a, b)[0] < .35));
   E.brushD = (x, z) => { if (!E.FG || !E.FG.ready || !E.FG.F0) return 0; const G = E.FG, fi = (x - G.x0)/G.cs, fj = (z - G.z0)/G.cs; if (fi < 0 || fj < 0 || fi > G.nx - 1.001 || fj > G.nz - 1.001) return 0;
     const i = fi | 0, j = fj | 0, a = fi - i, b = fj - j, k = j*G.nx + i, D = q => G.F[q] - G.F0[q]; return D(k)*(1-a)*(1-b) + D(k+1)*a*(1-b) + D(k+G.nx)*(1-a)*b + D(k+G.nx+1)*a*b; };
-  E.saveTerraces = () => { store(KEY_T, E.props.map(({bb, ring, _m, ...t}) => t)); store(KEY_W, E.walls); };
+  E.saveTerraces = () => { store(KEY_T, E.props.map(({bb, ring, _m, _at, _atV, ...t}) => t)); store(KEY_W, E.walls); };
     }],
     [493, () => {
   // ---- v5: els murs tallen la finca en bancals (no hi pot haver solapaments ni forats)
@@ -143,7 +154,7 @@ export default function (E) {
     const used = new Set(), next = [];
     rings.sort((a, b) => areaOf(b) - areaOf(a)).forEach(r => {
       let p = E.props.find(o => !used.has(o) && o.anchor && inPoly(o.anchor[0], o.anchor[1], r));
-      if (!p) p = {id:'t' + Math.random().toString(36).slice(2, 9), auto:true, autoName:true};
+      if (!p) p = {id:'t' + Math.random().toString(36).slice(2, 9), auto:true, autoName:true, talAll:!!E.walls.length};   // los bancales nuevos nacen con talud (se ve mejor); el muro de piedra se elige después
       used.add(p); p.ring = r; p.bb = E.bbox(r); p.anchor = E.interiorPt(r); p._m = E.meanIn(r);
       // v13: si el tros ha canviat molt de mida (un mur nou, un mur esborrat) o un «Llano» tapa massa desnivell, torna al valor automàtic
       const A = areaOf(r); if (!p.auto && ((p._a && (A > p._a*1.5 || A < p._a/1.5)))) p.auto = true; p._a = A;

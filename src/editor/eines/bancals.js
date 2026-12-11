@@ -123,7 +123,17 @@ export default function (E) {
       E.canvas.style.cursor = 'pointer'; tip.textContent = `Borde de ${wall.t.name} · clic para la altura, piedra o talud`; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.hidden = false; }
     else { if (!E.sess && E.canvas.style.cursor === 'pointer') E.canvas.style.cursor = ''; tip.hidden = true; } });
   E.canvas.addEventListener('pointerleave', () => { E.wHiClear(); $('wTip').hidden = true; E.hoverKey = null; });
-  $('cArb').onclick = () => { E.KEEPTRAY = true; E.closeLight(); E.KEEPTRAY = false; E.openMark('arbol'); const t = $('tl').querySelector('.tile[data-st="5"]'); if (t) t.classList.add('on'); };
+  // al acabar un bancal: ventana con 2 pasos para cambiar sus muros (se puede silenciar)
+  E.tipMuros = (faces, force) => { if (!force && (!faces || !faces.length || load('finca3d.v13.tipmuros', false))) return; store('finca3d.v13.tipmuros', true);   // solo la primera vez (y desde Ayuda › Guías)
+    const f = faces && faces.length ? faces.slice().sort((a, b) => areaOf(b.ring) - areaOf(a.ring))[0] : null; let d = $('tipMuros');
+    if (!d) { d = document.createElement('div'); d.id = 'tipMuros'; document.body.appendChild(d); }
+    d.innerHTML = `<div class="cbox" role="dialog" aria-label="Muros del bancal"><h3>Prueba a cambiar los muros del bancal</h3><p class="tmsub">Los bancales nuevos nacen con talud de tierra. Puedes ponerles muro de piedra en 2 pasos:</p>
+      <ol class="tmsteps"><li><b>Toca el bancal</b> en el mapa.</li><li>Pulsa <b>«Editar suelo y muros»</b>, pon el suelo en <b>Llano</b> o <b>Inclinado</b> y elige <b>Todos con muro</b> o <b>Todos en talud</b>.</li></ol>
+      <div class="tmrow"><button class="btn ghost" id="tmNot">Cerrar</button><button class="btn pri" id="tmGo">${f ? 'Enséñame' : 'Entendido'}</button></div></div>`;
+    d.hidden = false; const close = () => { d.hidden = true; };
+    $('tmNot').onclick = close;
+    $('tmGo').onclick = () => { close(); if (!f) return; try { E.endSession(); } catch (e) {} E.showTerrace(f); E.openBedEd(); }; };
+  $('cArb').onclick = () => { E.KEEPTRAY = true; E.closeLight(); E.KEEPTRAY = false; E.kPlant = E.cTipo === 'herbaceos'; E.openMark('arbol'); const t = $('tl').querySelector('.tile[data-st="5"]'); if (t) t.classList.add('on'); };
     }],
     [2128, () => {
   // ---- bancal nuevo sobre cosas ya colocadas: avisar y decidir
@@ -235,17 +245,19 @@ export default function (E) {
 
   function finishWall() {
     if (!E.wcur || !E.sess) return; const P = E.wcur.pts;
-    if (P.length >= 2) { const n = P.length - 1;
+    let before; if (P.length >= 2) { const n = P.length - 1;
       // v13.2: si un extremo queda cerca (≤ 8 m) del límite o de otra línea, se engancha solo
       const near = q => { let best = null, bd = 8; E.wallSegs(null).forEach(([a, b]) => { const dx = b[0]-a[0], dz = b[1]-a[1], l2 = dx*dx + dz*dz || 1, k = Math.max(0, Math.min(1, ((q[0]-a[0])*dx + (q[1]-a[1])*dz)/l2)), px = a[0] + dx*k, pz = a[1] + dz*k, d = Math.hypot(px - q[0], pz - q[1]); if (d < bd) { bd = d; best = [px, pz]; } }); return best; };
       [[0, 'snap0'], [n, 'snapN']].forEach(([i]) => { if (!E.wcur.snap[i]) { const b = near(P[i]); if (b) { P[i] = b; E.wcur.snap[i] = true; } } });
       const open = !E.wcur.snap[0] || !E.wcur.snap[n];   // una línea que no llega a los dos lados no parte la finca
       // un muro tiene que cerrar un bancal: si no llega a los dos lados, se sigue dibujando (Esc lo descarta)
       if (open) { E.showHint('Un muro tiene que ir de un borde a otro (el límite u otra línea) para formar un bancal. Sigue dibujando hasta tocar un borde, o pulsa Esc para descartarla.', 7000); E.wDraw(); return; }
+      before = new Set(E.faces.map(f => f.id));
       E.walls.push({id:'w' + Date.now().toString(36), pts:P});
       if (typeof E.bancalHits === 'function') E.bancalHits(P);
       if (!load('finca3d.v13.aviso.muro', false)) { store('finca3d.v13.aviso.muro', true); E.showHint('¡Primer muro! Toca un bancal para cambiarle la altura, o toca un borde (muro) para ponerlo con muro o en talud.', 9000); } }
     E.wcur = null; E.cursorPt = null; E.rebuildHandles(); E.sess.changed(); E.commit();
+    if (before) setTimeout(() => E.tipMuros(E.faces.filter(f => !before.has(f.id))), 700);
   }
 
   function clearHi() { if (E.hiObj) { E.scene.remove(E.hiObj); E.disposeObj(E.hiObj); E.hiObj = null; } if (E.hiRing) { E.hiRing = null; E.schedPaint(); } }
@@ -307,11 +319,15 @@ export default function (E) {
     $('wEdit').onclick = () => E.showTerrace(t);
     const side = () => {   // totes les vores seguides que toquen el mateix veí
       const R = t.ring, n = R.length, key = i => { const [x0, z0] = R[i], [x1, z1] = R[(i+1) % n], wi = E.wallInfo(t, {x:(x0+x1)/2, z:(z0+z1)/2}); return wi.nb ? wi.nb.id : '-'; };
-      const k0 = key(w.i), out = [w.i]; for (let d = 1; d < n; d++) { const i = (w.i + d) % n; if (key(i) !== k0) break; out.push(i); }
-      for (let d = 1; d < n; d++) { const i = (w.i - d + n) % n; if (out.includes(i) || key(i) !== k0) break; out.push(i); }
+      // només el tros recte: s'atura al primer cantó (gir de més de 40°) o on canvia de veí
+      const dir = i => { const [x0, z0] = R[i], [x1, z1] = R[(i+1) % n]; return Math.atan2(z1 - z0, x1 - x0); };
+      const turn = (i, j) => { let d = Math.abs(dir(i) - dir(j)) % (2*Math.PI); if (d > Math.PI) d = 2*Math.PI - d; return d; };
+      const MAXT = 40*Math.PI/180, k0 = key(w.i), out = [w.i];
+      for (let d = 1; d < n; d++) { const i = (w.i + d) % n, prev = (w.i + d - 1) % n; if (key(i) !== k0 || turn(i, prev) > MAXT) break; out.push(i); }
+      for (let d = 1; d < n; d++) { const i = (w.i - d + n) % n, prev = (w.i - d + 1 + n) % n; if (out.includes(i) || key(i) !== k0 || turn(i, prev) > MAXT) break; out.push(i); }
       return out.map(i => [R[i].slice(), R[(i+1) % n].slice()]); };
-    $('vTal').onclick = () => { if (w.tal) return; const S = side(); owner.tal = [...(owner.tal || []), ...S]; E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); E.showHint('Borde en talud de tierra.', 3000); };
-    $('vMur').onclick = () => { if (!w.tal) return; const S = side(), near = ([a, b]) => S.some(([c]) => E.segD(c[0], c[1], a, b)[0] < .35);
+    $('vTal').onclick = () => { if (w.tal) return; E.manualTal(owner); const S = side(); owner.tal = [...(owner.tal || []), ...S]; E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); E.showHint('Borde en talud de tierra.', 3000); };
+    $('vMur').onclick = () => { if (!w.tal) return; E.manualTal(t); E.manualTal(w.nb); const S = side(), near = ([a, b]) => S.some(([c]) => E.segD(c[0], c[1], a, b)[0] < .35);
       [t, w.nb].forEach(o => { if (!o) return; if (o.talAll) { o.talAll = false; o.tal = E.talSegs({...o, talAll:true}).filter(sg => !near(sg)); } else if (o.tal) o.tal = o.tal.filter(sg => !near(sg) && !S.some(([c, d]) => E.segD((sg[0][0]+sg[1][0])/2, (sg[0][1]+sg[1][1])/2, c, d)[0] < .35)); });
       E.saveTerraces(); E.refreshAll(); E.showWall(t, pt); };
   }

@@ -13,29 +13,56 @@
 <body>
 <canvas id="c"></canvas>
 <div id="load"><div><b>La finca en 3D</b><span id="loadmsg">Cargando el relieve y la ortofoto…</span></div></div>
+<div id="clr" class="dlgbg" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="clrT">
+  <h2 id="clrT">¿Borrar todo lo dibujado?</h2>
+  <p class="sub">Se borrarán el límite ajustado, los bancales, los caminos, las zonas, los árboles y los lugares. Se queda la finca que elegiste y vuelves al principio de la guía.</p>
+  <div class="row"><button class="btn ghost" id="clrNo">Cancelar</button><button class="btn pri" id="clrYes">Borrar todo</button></div>
+</div></div>
 <div id="rst" class="dlgbg" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="rstT">
-  <h2 id="rstT">¿Empezar de cero?</h2>
+  <h2 id="rstT">¿Reiniciar la demo?</h2>
   <p class="sub">Se borrarán el límite, los muros, los bancales, los caminos, las zonas, los árboles y los lugares que has hecho en este navegador. Volverás a la bienvenida, como un usuario nuevo.</p>
-  <div class="row"><button class="btn ghost" id="rstNo">Cancelar</button><button class="btn pri" id="rstYes">Borrarlo todo</button></div>
+  <div class="row"><button class="btn ghost" id="rstNo">Cancelar</button><button class="btn pri" id="rstYes">Reiniciar demo</button></div>
 </div></div>
 <div id="onb" hidden>
   <section class="os" id="o1" aria-labelledby="o1t">
-    <svg class="hero" viewBox="0 0 480 270" role="img" aria-label="Bancales de piedra seca con un olivo">
-      <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd7e6"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient>
-      <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c3a0"/><stop offset="1" stop-color="#a8885f"/></linearGradient></defs>
-      <rect width="480" height="270" fill="url(#gs)"/>
-      <circle cx="390" cy="62" r="26" fill="#ffe7a8"/>
-      <path d="M0 120 C80 96 150 104 220 92 S380 70 480 86 V270 H0z" fill="#b9b08a" opacity=".55"/>
-      <g id="terr"><path d="M0 150 L480 128 V150 L0 172z" fill="#9aa86a"/><path d="M0 172 L480 150 V166 L0 190z" fill="url(#gw)"/></g>
-      <use href="#terr" transform="translate(0 40)"/><use href="#terr" transform="translate(0 80)"/>
-      <path d="M0 270 V230 L480 208 V270z" fill="#8c9b5c"/>
-      <g fill="#7c6a4f"><rect x="118" y="112" width="6" height="34" rx="2"/><rect x="318" y="146" width="6" height="30" rx="2"/></g>
-      <g fill="#6f8a4c"><ellipse cx="121" cy="104" rx="30" ry="18"/><ellipse cx="106" cy="112" rx="16" ry="10"/><ellipse cx="321" cy="140" rx="24" ry="14"/></g>
-      <g fill="#d8602a"><path d="M232 182 l10 -18 l10 18z"/></g>
-      <g stroke="#fff" stroke-width="2" stroke-dasharray="6 5" fill="none" opacity=".9"><path d="M60 200 L420 176 L436 236 L52 256z"/></g>
+    <img class="hero heroimg" src="data/hero.jpg" alt="Vista aérea en 3D de una finca con su límite marcado" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()">
+    <svg class="hero" viewBox="0 0 480 280" role="img" aria-label="Plano digital de una finca con curvas de nivel, el límite, bancales, un huerto, árboles y agua">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27402f"/><stop offset="1" stop-color="#16251c"/></linearGradient>
+        <radialGradient id="gg" cx=".62" cy=".46" r=".6"><stop offset="0" stop-color="#d8602a" stop-opacity=".22"/><stop offset="1" stop-color="#d8602a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="480" height="280" fill="url(#gb)"/><rect width="480" height="280" fill="url(#gg)"/>
+      <!-- curvas de nivel -->
+      <g fill="none" stroke="#9fc08a" stroke-width="1" opacity=".28">
+        <path d="M-10 70 C70 40 140 78 220 52 S400 30 490 58"/><path d="M-10 92 C70 62 140 100 220 74 S400 52 490 80"/><path d="M-10 114 C70 84 140 122 220 96 S400 74 490 102"/>
+        <path d="M-10 136 C70 106 140 144 220 118 S400 96 490 124"/><path d="M-10 158 C70 128 140 166 220 140 S400 118 490 146"/><path d="M-10 180 C70 150 140 188 220 162 S400 140 490 168"/>
+        <path d="M-10 202 C70 172 140 210 220 184 S400 162 490 190"/><path d="M-10 224 C70 194 140 232 220 206 S400 184 490 212"/><path d="M-10 246 C70 216 140 254 220 228 S400 206 490 234"/>
+      </g>
+      <!-- bancales -->
+      <path d="M92 150 L250 118 L268 142 L110 178z" fill="#8fb06a" opacity=".55"/>
+      <path d="M110 178 L268 142 L290 172 L130 212z" fill="#b9c27a" opacity=".5"/>
+      <path d="M130 212 L290 172 L316 206 L150 246z" fill="#7fa070" opacity=".55"/>
+      <g stroke="#e9dcc0" stroke-width="2" opacity=".85" fill="none"><path d="M110 178 L268 142"/><path d="M130 212 L290 172"/></g>
+      <!-- huerto -->
+      <path d="M170 168 L230 154 L240 168 L180 184z" fill="#e0a83a" opacity=".85"/>
+      <g stroke="#a67a1c" stroke-width="1.2" opacity=".7"><path d="M174 172 L233 158"/><path d="M178 178 L236 163"/></g>
+      <!-- límite -->
+      <path d="M78 148 L248 104 L340 138 L318 214 L146 258 L66 196z" fill="none" stroke="#f08a55" stroke-width="2.4" stroke-dasharray="7 5" stroke-linejoin="round"/>
+      <!-- balsa -->
+      <ellipse cx="300" cy="190" rx="20" ry="9" fill="#5aa7d6" opacity=".9"/>
+      <!-- árboles (puntos) -->
+      <g fill="#cfe5b0" opacity=".95"><circle cx="118" cy="162" r="4"/><circle cx="134" cy="158" r="4"/><circle cx="150" cy="154" r="4"/><circle cx="126" cy="196" r="4"/><circle cx="144" cy="192" r="4"/></g>
+      <!-- pins y etiquetas -->
+      <g font-family="Figtree,sans-serif" font-size="11.5" font-weight="700" fill="#22281f">
+        <circle cx="205" cy="168" r="6.5" fill="#fffaf0" stroke="#d8602a" stroke-width="3"/>
+        <rect x="214" y="136" width="108" height="24" rx="12" fill="#fffaf0"/><circle cx="228" cy="148" r="4.5" fill="#d8602a"/><text x="238" y="152">Huerto · 120 m²</text>
+        <rect x="318" y="214" width="62" height="22" rx="11" fill="#fffaf0"/><circle cx="331" cy="225" r="4.5" fill="#5aa7d6"/><text x="340" y="229">Balsa</text>
+        <rect x="56" y="124" width="76" height="22" rx="11" fill="#fffaf0"/><circle cx="69" cy="135" r="4.5" fill="#7fa070"/><text x="78" y="139">Olivos</text>
+      </g>
     </svg>
-    <h1 id="o1t">Tu finca, en 3D</h1>
-    <p class="lead">En un par de minutos la verás como desde un dron, con el relieve y los límites reales. No hace falta cuenta ni contraseña.</p>
+    <h1 id="o1t">Tu finca digital</h1>
+    <p class="lead">Dibújala como en un juego, sobre el terreno real, y llévala al día: bancales, cultivos, árboles y agua en un mismo sitio.</p>
+    <ul class="ochips"><li>Terreno y límites reales</li><li>Se dibuja en minutos</li><li>Sin cuenta</li></ul>
     <button class="btn pri big" id="oStart" data-focus>Empezar</button>
   </section>
 
@@ -86,12 +113,12 @@
 
 
 <div id="left">
-  <div id="title" class="card"><h1>La finca</h1><p>Prova 3D v10 · primera entrada · <button class="lnk" id="rstOpen">tornar a començar</button></p></div>
+  <div id="title" class="card"><h1>La finca</h1><p>Prova 3D v10 · primera entrada · <button class="lnk" id="rstOpen">reiniciar demo</button></p></div>
   <div id="view" class="card" aria-label="Cómo miras la finca">
     <button id="viewHead" aria-expanded="true"><span class="kicker" style="margin:0">Vista</span><i id="viewArrow">amagar</i></button><div class="vbody" style="margin-top:6px">
     <div class="seg" role="group" aria-label="Cámara"><button class="btn" id="vDrone" aria-pressed="true" title="En perspectiva, como desde un dron">Dron</button><button class="btn" id="vTop" aria-pressed="false" title="Desde arriba, como un plano">Planta</button></div>
     <p class="desc">Dron: en perspectiva. Planta: desde arriba, como un plano.</p>
-    <div class="seg" role="group" aria-label="Aspecte"><button class="btn" id="sFoto" aria-pressed="true" title="Foto aérea real (PNOA)">Foto</button><button class="btn" id="sMaq" aria-pressed="false" title="Colores suaves, como una maqueta">Maqueta</button><button class="btn" id="sJoc" aria-pressed="false" title="Esbozo de cómo podría verse: más de juego, con los mismos datos">Juego</button></div>
+    <div class="seg" role="group" aria-label="Aspecte"><button class="btn" id="sFoto" aria-pressed="true" title="Foto aérea real (PNOA)">Foto</button><button class="btn" id="sMaq" aria-pressed="false" title="Colores suaves, como una maqueta">Maqueta</button><button class="btn" id="sJoc" aria-pressed="false" title="Tu finca dibujada, con los mismos datos">Mi finca</button></div>
     <p class="desc">Foto: la ortofoto real. Maqueta: colores suaves para que se vea mejor lo que dibujas.</p>
     <label class="chk"><input type="checkbox" id="vCont"> Curvas de nivel</label>
     <p class="desc" style="margin-bottom:0">Líneas de igual altura: una cada 2 m y más marcada cada 10 m.</p>

@@ -57,6 +57,7 @@ export default function (E) {
             vec3 g = mix(vec3(.30,.47,.17), vec3(.44,.55,.22), smoothstep(.12,.3,l));
             g = mix(g, vec3(.20,.36,.14), smoothstep(.0,.05,gr)*(1.0 - smoothstep(.14,.26,l)));
             g = mix(g, vec3(.74,.58,.36), smoothstep(.28,.44,l)*(1.0 - smoothstep(.0,.04,gr)));
+            g = mix(g, g*vec3(1.12,1.0,.72), smoothstep(.10,.24,sl));   // talussos i vessants: verd més groguenc, perquè es llegeixin els bancals
             g = mix(g, vec3(.62,.47,.32), smoothstep(.30,.55,sl));
             g *= .95 + .05*step(.5, fract(vWY/3.0));
             diffuseColor.rgb = pow(g, vec3(1.55)); }
